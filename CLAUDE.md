@@ -13,14 +13,14 @@ Setiap kali user meminta **membuat, merancang, menulis, atau merevisi konten vid
    2. 5 Judul Rekomendasi + skor Like, Share & CTR
    3. Rancangan adegan & naskah Voice Over utuh
    4. Pembuatan voice over dengan **suara `Velora` di ElevenLabs**
-   5. Aset gambar detail (5a: daftar aset + biaya disetujui) & foto storyboard lengkap dari awal sampai akhir video (5b)
+   5. Aset gambar detail (5a: daftar aset + paket prompt, tunggu unggahan gambar) & foto storyboard lengkap dari awal sampai akhir video (5b)
    6. Pembuatan video animasi penuh (& revisi)
    7. Render MP4 final & paket metadata YouTube aman monetisasi
 
    Di setiap gerbang: **berhenti dan tunggu persetujuan/pilihan eksplisit user** sebelum lanjut ke gerbang berikutnya.
 4. **Suara narator (voice over narasi) selalu `Velora` di ElevenLabs.** Cari `voice_id` Velora lewat tool ElevenLabs yang tersedia (misalnya `creative_list_voices`); jangan pernah menebak `voice_id` dan jangan mengganti suara lain tanpa izin user.
 5. **Mode Dialog mengikuti naskah:** jika naskah memuat baris dialog berlabel tokoh (mis. `IBU:`, `NENEK:`, `REMAJA:`) atau user memintanya, baca dan ikuti `.claude/skills/horor-2d-sinematik/references/mode-dialog.md`. Velora tetap narator; tiap tokoh mendapat suara ElevenLabs sendiri (bukan Velora) yang harus disetujui user di Gerbang 4. Jika naskah tidak menyuruh dialog, jangan menambahkan dialog.
-6. **Detail visual lewat aset gambar:** visual bawaan = Gambar Berlapis. Baca `.claude/skills/horor-2d-sinematik/references/aset-gambar.md` sebelum Gerbang 5. Skill membuat gambar sendiri lewat generator gambar (ElevenLabs/vidIQ), tetapi **hanya setelah user menyetujui daftar aset + perkiraan kredit** (Gerbang 5a). Cek dan isi `pustaka-gambar/` untuk dipakai ulang.
+6. **Detail visual lewat aset gambar:** visual bawaan = Gambar Berlapis. Baca `.claude/skills/horor-2d-sinematik/references/aset-gambar.md` sebelum Gerbang 5. Generator gambar utama user = **ChatGPT** atau **Nano Banana 2 di Google Flow**: di Gerbang 5a berikan daftar aset + Paket Prompt bernomor, lalu tunggu user mengunggah gambarnya. Generator otomatis (ElevenLabs/vidIQ) hanya bila user memintanya dan setelah biaya kreditnya disetujui. Cek dan isi `pustaka-gambar/` untuk dipakai ulang.
 7. Sebelum setiap revisi proyek video, jalankan `python3 .claude/skills/horor-2d-sinematik/scripts/mf.py cadangan <proyek> "<catatan>"`.
 
 ## Lingkungan & alat

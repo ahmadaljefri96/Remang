@@ -2,11 +2,17 @@
 
 Mesin kode (`scene.html`) kuat untuk **gerak, cahaya, cuaca, kamera, subtitle, dan audio**, tetapi lemah untuk **detail gambar** (ruangan, wajah takut, makhluk, benda). Karena itu jalur visual bawaan skill ini adalah **Gambar Berlapis**:
 
-> Skill **membuat sendiri** gambar detail lewat generator gambar (ElevenLabs atau vidIQ), lalu mesin **menghidupkannya**: paralaks, gerak kamera, makhluk melayang, rambut/gaun beriak, cahaya lilin berkedip, kabut, hujan, petir, subtitle.
+> Skill **merancang semua gambar** (daftar aset + prompt siap pakai), gambar dibuat di generator, lalu mesin **menghidupkannya**: paralaks, gerak kamera, makhluk melayang, rambut/gaun beriak, cahaya lilin berkedip, kabut, hujan, petir, subtitle.
 
-User **tidak wajib** menyediakan gambar. Jika user mengunggah gambar sendiri, gambar user diutamakan. Jalur kode murni (siluet prosedural) hanya cadangan bila tidak ada tool gambar atau user menolak biaya.
+## 0. Generator yang Dipakai (urutan prioritas kanal ini)
 
-## 1. Aturan Biaya & Persetujuan (WAJIB)
+1. **UTAMA — generator milik user: ChatGPT atau Nano Banana 2 di Google Flow** (bagian 5A). Skill memberi **Paket Prompt** bernomor; user membuat gambar di sana lalu mengunggahnya ke percakapan; skill memproses dengan `mf.py gambar`. Tidak memakai kredit ElevenLabs/vidIQ (kredit ElevenLabs disimpan untuk suara Velora & suara tokoh).
+2. **Opsional — otomatis dari sesi ini: ElevenLabs atau vidIQ** (bagian 5B/5C), hanya bila user memintanya (mis. "buatkan saja gambarnya otomatis") dan menyetujui biayanya.
+3. **Cadangan — kode murni** (siluet prosedural) bila user tidak bisa membuat gambar.
+
+Jangan pernah menganggap user lupa mengunggah: tunggu sampai semua gambar di Paket Prompt diunggah (atau user bilang sebagian dilewati), lalu lanjutkan.
+
+## 1. Aturan Biaya & Persetujuan (WAJIB untuk generator otomatis)
 
 - Membuat gambar **memakai kredit user**. Jangan pernah membuat gambar sebelum user menyetujui **daftar aset + perkiraan biaya** di Gerbang 5 (bagian 6).
 - Hitung biaya dulu: ElevenLabs `creative_generate_image` / `creative_run_flow_nodes` dengan `estimate_only: true`; vidIQ: sebutkan biaya maksimum per gambar dari deskripsi tool. Tulis total di tabel aset.
@@ -55,7 +61,16 @@ Aturan komposisi 9:16: **sepertiga bawah gelap/tenang** (subtitle di `y = 0.855 
 
 ## 5. Langkah Teknis Membuat Gambar
 
-**A. ElevenLabs (bawaan, Seedream 5.5 — mendukung 9:16 dan latar transparan):**
+**A. UTAMA — ChatGPT / Nano Banana 2 di Flow (manual oleh user):**
+
+1. Di Gerbang 5a, susun **Paket Prompt**: satu blok per gambar, bernomor dan bernama berkas (mis. `03 · makhluk-kuntilanak`), berisi: tool yang disarankan, rasio, prompt lengkap (dalam blok kode agar mudah disalin), dan catatan (referensi yang harus dilampirkan, latar hijau atau tidak). Kelompokkan: dulu **gaya & tokoh/makhluk** (jadi referensi), lalu latar, lalu close-up & benda.
+2. Penyesuaian per tool:
+   - **ChatGPT (pembuat gambar GPT):** tulis prompt sebagai paragraf deskriptif natural. Sebut rasio di prompt ("tall vertical 9:16 portrait image" / "wide 16:9 image"); ChatGPT bisa memberi rasio mendekati (mis. 2:3) — tidak masalah, mesin memotong otomatis, tetapi minta subjek utama di tengah. Untuk subjek terpisah minta **"transparent background, PNG"**; bila hasilnya tidak transparan, pakai latar hijau polos. Buat semua gambar satu video **dalam satu percakapan ChatGPT** dan minta "same art style as the previous images" agar seragam; untuk tokoh berulang, unggah gambar tokoh yang sudah jadi sebagai referensi.
+   - **Nano Banana 2 di Flow:** atur rasio di pengaturan Flow (potret 9:16 / lanskap 16:9), prompt natural yang ringkas dan spesifik. Untuk subjek terpisah pakai **latar hijau polos** ("isolated on a plain solid pure green background, flat, no shadows, no gradient") karena latar transparan tidak dijamin. Untuk konsistensi tokoh/makhluk/gaya, lampirkan gambar yang sudah disetujui sebagai **gambar referensi** (ingredient) saat membuat shot berikutnya — Nano Banana kuat menjaga karakter yang sama.
+3. User mengunggah hasilnya ke percakapan (urutan atau nama sesuai nomor). Cocokkan tiap unggahan dengan nomor di Paket Prompt; bila ragu, tanyakan.
+4. Proses: `python3 scripts/mf.py gambar <proyek> <unggahan> --nama <nama-aset>` (tambahkan `--hijau` untuk subjek berlatar hijau/polos — warna latar dideteksi otomatis dari sudut gambar). Periksa hasilnya dengan `mf.py potret`; bila tepi hijau masih terlihat, ulangi dengan `--toleransi 0.35`.
+
+**B. Opsional otomatis — ElevenLabs (Seedream 5.5, mendukung 9:16 dan latar transparan):**
 
 1. `creative_create_flow` (satu flow per video, nama = judul video) → `flow_id`.
 2. Per aset: `creative_generate_image` dengan `flow_id`, `model_id: "bytedance-seedream-5.5"`, `generations_count: 1`, **`estimate_only: true`** → mendapat `node_id` + biaya. Jumlahkan biaya semua aset untuk tabel Gerbang 5.
@@ -65,9 +80,9 @@ Aturan komposisi 9:16: **sepertiga bawah gelap/tenang** (subtitle di `y = 0.855 
 6. `creative_get_generations` → `full_res_url` tiap gambar; lihat pratinjaunya untuk cek kualitas.
 7. Unduh: `curl -L -o /tmp/.../makhluk-kuntilanak.png "<full_res_url>"`.
 
-**B. vidIQ (alternatif):** `vidiq_image_generate` dengan `aspectRatio: "9:16"`, banyak aset sekaligus dalam `images` (maks 8, `setKind: "story"`), `background: "transparent"` untuk subjek tunggal; poll `vidiq_job_poll` → `imageUrl`, lalu unduh dengan `curl`. Jangan memilih `model` kecuali user menyebutnya.
+**C. Opsional otomatis — vidIQ:** `vidiq_image_generate` dengan `aspectRatio: "9:16"`, banyak aset sekaligus dalam `images` (maks 8, `setKind: "story"`), `background: "transparent"` untuk subjek tunggal; poll `vidiq_job_poll` → `imageUrl`, lalu unduh dengan `curl`. Jangan memilih `model` kecuali user menyebutnya.
 
-**C. Masukkan ke proyek:**
+**D. Masukkan ke proyek (semua sumber):**
 
 ```
 python3 scripts/mf.py gambar <proyek> latar-kamar.png makhluk-kuntilanak.png
@@ -78,8 +93,8 @@ Gambar diperkecil otomatis (tinggi maks 2400 px), PNG tetap transparan, latar hi
 
 ## 6. Gerbang 5 dengan Aset Gambar (dua kali berhenti)
 
-1. **5a — Daftar Aset & Biaya:** tabel `# | nama aset | jenis | dipakai di detik/adegan | prompt (ringkas) | sumber (pustaka/baru) | perkiraan kredit`, plus total. **Berhenti, tunggu persetujuan biaya.**
-2. Buat gambar (bagian 5), unduh, `mf.py gambar`, bangun shot di `scene.html`, lalu `mf.py potret` → `lembar.jpg`.
+1. **5a — Daftar Aset + Paket Prompt:** tabel `# | nama aset | jenis | dipakai di detik/adegan | sumber (pustaka/baru)`, lalu **Paket Prompt** untuk ChatGPT / Nano Banana 2 (bagian 5A). Bila user memilih generator otomatis, ganti Paket Prompt dengan perkiraan kredit per aset + total. **Berhenti, tunggu user mengunggah semua gambar (atau menyetujui biaya otomatis).**
+2. Proses gambar (`mf.py gambar`), bangun shot di `scene.html`, lalu `mf.py potret` → `lembar.jpg`.
 3. **5b — Foto Storyboard:** tampilkan `lembar.jpg` (dari mesin, bukan gambar mentah) + daftar gambar yang dibuat. **Berhenti, tunggu persetujuan storyboard.** Revisi gambar = buat ulang aset itu saja (dengan izin biaya).
 
 ## 7. Menghidupkan Gambar di `scene.html`

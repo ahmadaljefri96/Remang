@@ -749,8 +749,13 @@ def cmd_gambar(a):
         transparan = a.hijau or src.suffix.lower() == '.png'
         out = tuju / (nama + ('.png' if transparan else '.jpg'))
         vf = [f"scale='if(gt(ih,{a.maks}),-2,iw)':'if(gt(ih,{a.maks}),{a.maks},ih)':flags=lanczos"]
-        if a.hijau:
-            vf = [f'colorkey=0x00FF00:{a.toleransi}:0.08', 'despill=type=green'] + vf + ['format=rgba']
+        if a.hijau:                       # warna latar diambil dari sudut kiri-atas (generator jarang memberi #00FF00 murni)
+            r = subprocess.run([ff, '-loglevel', 'error', '-i', str(src), '-vf', 'crop=16:16:4:4,scale=1:1', '-frames:v', '1',
+                                '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], capture_output=True, check=True).stdout[:3]
+            warna = '0x%02X%02X%02X' % tuple(r) if len(r) == 3 else '0x00FF00'
+            hijau = len(r) == 3 and r[1] > r[0] + 40 and r[1] > r[2] + 40
+            vf = [f'colorkey={warna}:{a.toleransi}:0.08'] + (['despill=type=green'] if hijau else []) + vf + ['format=rgba']
+            print(f'  warna latar terdeteksi {warna}')
         cmd = [ff, '-y', '-loglevel', 'error', '-i', str(src), '-vf', ','.join(vf), '-frames:v', '1']
         if not transparan:
             cmd += ['-q:v', '2']
@@ -782,7 +787,7 @@ def main():
     g.add_argument('--judul', default='', help='judul tiap bab dipisah |, untuk chapter'); g.set_defaults(f=cmd_gabung)
     gm = sp.add_parser('gambar', help='masukkan gambar (hasil generator) ke assets/gambar/ proyek')
     gm.add_argument('proyek'); gm.add_argument('berkas', nargs='+'); gm.add_argument('--nama', default='')
-    gm.add_argument('--hijau', action='store_true', help='hapus latar hijau polos (#00FF00) jadi transparan')
+    gm.add_argument('--hijau', action='store_true', help='hapus latar polos (warna diambil dari sudut gambar, biasanya hijau) jadi transparan')
     gm.add_argument('--toleransi', type=float, default=0.28); gm.add_argument('--maks', type=int, default=2400, help='tinggi maksimum px')
     gm.set_defaults(f=cmd_gambar)
     c = sp.add_parser('cadangan'); c.add_argument('proyek'); c.add_argument('catatan', nargs='?', default=''); c.set_defaults(f=cmd_cadangan)

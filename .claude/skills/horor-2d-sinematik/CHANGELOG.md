@@ -1,5 +1,9 @@
 # Riwayat Versi
 
+## v3.2.1
+- Generator gambar utama kanal = **ChatGPT** atau **Nano Banana 2 di Google Flow** (manual oleh user): Gerbang 5a menyajikan Paket Prompt bernomor siap salin dengan penyesuaian per tool; ElevenLabs/vidIQ menjadi opsi otomatis bila diminta.
+- `mf.py gambar --hijau` kini mendeteksi warna latar dari sudut gambar (hijau buatan generator jarang #00FF00 murni); despill hanya bila latar hijau.
+
 ## v3.2.0
 - **Jalur visual Gambar Berlapis** (bawaan untuk detail): skill membuat sendiri gambar detail lewat generator gambar (ElevenLabs Seedream 5.5 / vidIQ) dengan persetujuan biaya, lalu mesin menghidupkannya. Panduan baru `references/aset-gambar.md` (gaya kanal, templat prompt, langkah tool, resep gerak, pustaka).
 - `core.html`: modul LAPISAN GAMBAR — `SCENE.gambar` dimuat sebelum render, `latarLayar()` (plat latar ikut kamera, Ken Burns), `lukisGambar()` (subjek berlapis: melayang, napas, goyang, ombak/riak, tint, gelap, blur, cermin), `kb()`; gambar hilang tercatat sebagai error halaman.
