@@ -111,18 +111,22 @@ const MFlabel=label;   // nama cadangan bila adegan memakai nama `label` sendiri
 /* ---------- SUBTITLE dinamis per kata ----------
    Sumber kata: SCENE.kata, atau window.KATA dari kata.js (dibuat `mf.py kata`). Format [{w,t0,t1}] detik layar.
    SCENE.sub = { gaya:'polos'|'pil'|'mati', maks:4, y:0.68 (pecahan tinggi) atau fungsi(t,frasa)->{x,y},
-                 font:"800 64px 'Plus Jakarta Sans'", warna:'#fff', aksen:'#FFB547', kunci:['kata','kunci'] } */
-const SUB={frasa:[],cfg:null};
+                 font:"800 64px 'Plus Jakarta Sans'", warna:'#fff', aksen:'#FFB547', kunci:['kata','kunci'],
+                 pembicara:{IBU:{warna:'#FFD9A8'}, NENEK:{warna:'#C9D6FF'}} }   // Mode Dialog: warna per pembicara (kata.p)
+   sedangBicara(t,'IBU') -> 0..1 : dipakai adegan untuk menggerakkan siluet tokoh saat suaranya terdengar. */
+const SUB={frasa:[],cfg:null,kata:[]};
+function sedangBicara(t,p){const K=SUB.kata;if(!K||!K.length)return 0;let v=0;
+  for(const k of K){if(k.p!==p)continue;if(t>=k.t0-.08&&t<=k.t1+.12){v=1;break;}}return v;}
 function subSiapkan(kata,cfg){SUB.cfg=Object.assign({gaya:'polos',maks:TEGAK?4:6,y:TEGAK?.68:.84,warna:'#FFFFFF',aksen:'#FFB547',kunci:[],
-  font:`800 ${TEGAK?64:52}px system-ui,sans-serif`},cfg||{});if(!kata||!kata.length||SUB.cfg.gaya==='mati')return;
+  font:`800 ${TEGAK?64:52}px system-ui,sans-serif`},cfg||{});SUB.kata=kata||[];if(!kata||!kata.length||SUB.cfg.gaya==='mati')return;
   const c=SUB.cfg,box=$('#mfSub');box.style.font=c.font;box.style.color=c.warna;
   if(c.gaya==='pil'){box.style.textShadow='none';}else{box.style.textShadow='0 2px 2px rgba(0,0,0,.9),0 0 14px rgba(0,0,0,.75),0 0 40px rgba(0,0,0,.5)';}
   const norm=w=>String(w).toLowerCase().replace(/[^\p{L}\p{N}]/gu,''),kunci=new Set(c.kunci.map(norm));let cur=[];
   const tutup=()=>{if(cur.length)SUB.frasa.push(cur);cur=[];};
-  kata.forEach((k,i)=>{const prev=kata[i-1];if(cur.length&&(cur.length>=c.maks||/[.,!?;:…]$/.test(prev.w)||k.t0-prev.t1>.35))tutup();cur.push(k);});tutup();
+  kata.forEach((k,i)=>{const prev=kata[i-1];if(cur.length&&(cur.length>=c.maks||(k.p||'')!==(prev.p||'')||/[.,!?;:…]$/.test(prev.w)||k.t0-prev.t1>.35))tutup();cur.push(k);});tutup();
   SUB.frasa=SUB.frasa.map((ws,i)=>{const el=mk('div','sf',box);el.style.cssText=`position:absolute;left:0;width:100%;opacity:0;padding:0 ${W-AMAN.kanan}px 0 ${AMAN.kiri}px`;
     const inner=c.gaya==='pil'?mk('span','',el):el;if(c.gaya==='pil')inner.style.cssText='display:inline-block;padding:.12em .5em .18em;border-radius:.6em;background:rgba(12,12,20,.72)';
-    const spans=ws.map(k=>{const s=mk('span','sw',inner);s.textContent=k.w;if(kunci.has(norm(k.w)))s.style.color=c.aksen;return s;});
+    const spans=ws.map(k=>{const s=mk('span','sw',inner);s.textContent=k.w;const pb=k.p&&c.pembicara&&c.pembicara[k.p];if(pb&&pb.warna)s.style.color=pb.warna;if(pb&&pb.miring)s.style.fontStyle='italic';if(kunci.has(norm(k.w)))s.style.color=c.aksen;return s;});
     const nxt=kata.indexOf(ws[ws.length-1])+1;const akhir=Math.min(ws[ws.length-1].t1+.35,kata[nxt]?kata[nxt].t0-.07:1e9);
     return{el,spans,ws,a:ws[0].t0-.06,b:akhir};});}
 function subFrame(t){if(!SUB.frasa.length)return;const c=SUB.cfg;SUB.frasa.forEach(f=>{const on=t>=f.a&&t<f.b;f.el.style.opacity=on?1:0;if(!on)return;

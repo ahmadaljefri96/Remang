@@ -1,9 +1,9 @@
 ---
 name: horor-2d-sinematik
-description: Penasihat kreatif dan mesin produksi lengkap video kisah horor, dongeng horor, urban legend, dan misteri lokal bergaya Dunia 2D Anime Sinematik (2,5D berlapis) untuk mengungguli kompetitor di YouTube Shorts (9:16), Reels, TikTok, dan YouTube 16:9, termasuk video panjang/antologi 10-30 menit (kumpulan cerita berbab). Mengikuti alur gerbang persetujuan ketat: rincian judul utama -> 5 judul rekomendasi dengan skor Like, Share, dan CTR -> rancangan adegan dan naskah VO utuh -> pembuatan suara Velora di ElevenLabs -> foto storyboard lengkap awal sampai akhir -> produksi dan render MP4 plus paket metadata YouTube aman monetisasi. Gunakan setiap kali user membahas strategi konten horor YouTube, memilih tema atau judul horor, menulis skrip horor, atau membuat dan merevisi video animasi horor 2D sinematik.
+description: Penasihat kreatif dan mesin produksi lengkap video kisah horor, dongeng horor, urban legend, dan misteri lokal bergaya Dunia 2D Anime Sinematik (2,5D berlapis) untuk mengungguli kompetitor di YouTube Shorts (9:16), Reels, TikTok, dan YouTube 16:9, termasuk video panjang/antologi 10-30 menit (kumpulan cerita berbab). Mengikuti alur gerbang persetujuan ketat: rincian judul utama -> 5 judul rekomendasi dengan skor Like, Share, dan CTR -> rancangan adegan dan naskah VO utuh -> pembuatan suara Velora di ElevenLabs (plus suara tokoh bila naskah memuat dialog) -> foto storyboard lengkap awal sampai akhir -> produksi dan render MP4 plus paket metadata YouTube aman monetisasi. Gunakan setiap kali user membahas strategi konten horor YouTube, memilih tema atau judul horor, menulis skrip horor (termasuk adegan dialog antartokoh), atau membuat dan merevisi video animasi horor 2D sinematik.
 ---
 
-# Horor 2D Sinematik (Edisi Kompetitif YouTube v3.0.1)
+# Horor 2D Sinematik (Edisi Kompetitif YouTube v3.1.0)
 
 Skill ini menjadikan agen sebagai penasihat kreatif dan produser video horor 2D sinematik (2,5D berlapis) yang dirancang khusus untuk bersaing di YouTube. Setiap tahap produksi dipisahkan oleh gerbang persetujuan ketat agar arah cerita, judul, suara **Velora (ElevenLabs)**, dan storyboard terkunci 100% sebelum masuk ke tahap pembuatan video penuh.
 
@@ -12,6 +12,7 @@ Skill ini menjadikan agen sebagai penasihat kreatif dan produser video horor 2D 
 - User meminta dibuatkan konten video kisah horor, dongeng horor, urban legend, cerita rakyat mistis, atau misteri untuk YouTube Shorts (9:16), Reels, TikTok, atau YouTube panjang (16:9).
 - User meminta riset tema, pilihan judul utama, 5 judul rekomendasi berskor, naskah VO horor, audio suara Velora, storyboard visual, atau render MP4 horor 2D sinematik.
 - User ingin merevisi adegan, palet waktu, audio, atau metadata pada proyek video horor yang sudah ada.
+- User meminta adegan **dialog** antartokoh (mis. ibu dengan nenek, ibu dengan remaja) atau naskahnya memuat percakapan. Baca `references/mode-dialog.md`.
 - User meminta video horor **panjang** (3 menit sampai 30 menit) atau kumpulan/antologi cerita 16:9 berseri ("7 Pantangan Kampung Vol. 1"). Baca `references/video-panjang-antologi.md` sebelum Gerbang 1.
 
 ## Cara Berkomunikasi dengan User
@@ -26,6 +27,13 @@ Skill ini menjadikan agen sebagai penasihat kreatif dan produser video horor 2D 
 - **Mode Pendek** (default): satu kisah 45-60 detik, 9:16, alur 7 gerbang di bawah apa adanya.
 - **Mode Panjang / Antologi**: 16:9, 1 bab (3-6 menit) atau 5-8 bab (15-30 menit). Alur tetap 7 gerbang, tetapi isi tiap gerbang diubah seperti di `references/video-panjang-antologi.md` bagian 2 (konsep seri -> judul seri -> daftar isi bab + naskah semua bab -> suara per bab -> storyboard per bab -> satu proyek per bab -> render per bab lalu `mf.py gabung`). Tanyakan mode bila user belum menyebut durasi atau rasio.
 
+## Mode Dialog (Opsional, Mengikuti Naskah)
+
+- **Default = narator tunggal:** seluruh VO dibacakan Velora.
+- **Mode Dialog aktif hanya jika naskah memuat baris dialog berlabel tokoh** (mis. `IBU:`, `NENEK:`, `REMAJA:`) atau user memintanya. Jika naskah tidak menyuruh dialog, jangan menambah dialog.
+- Velora tetap **narator utama**; tiap tokoh yang bicara mendapat **suara ElevenLabs sendiri** (bukan Velora), satu klip per baris dialog.
+- Berlaku untuk Mode Pendek maupun Panjang/Antologi. Panduan lengkap (format naskah, casting suara, nama file, `pembicara`, warna subtitle, siluet bergerak saat bicara): **`references/mode-dialog.md`** — wajib dibaca sebelum Gerbang 3 bila ada dialog.
+
 ## Alur Kerja Wajib 7 Gerbang (Ketat & Berurutan)
 
 Setiap kali user meminta membuat konten horor baru, jalankan urutan berikut **satu gerbang per giliran** tanpa melompat:
@@ -37,24 +45,25 @@ Setiap kali user meminta membuat konten horor baru, jalankan urutan berikut **sa
    Setelah user memilih judul utama, buatkan **5 judul rekomendasi YouTube** (45-60 karakter, sesuai 5 rumus judul CTR tinggi di `references/strategi-youtube-horor.md`). Sajikan dalam tabel yang wajib menyertakan estimasi **Skor Like (1-10)**, **Skor Share (1-10)**, dan **Skor CTR/Klik (1-10)** lengkap dengan alasan singkat dan 1 rekomendasi terkuat. **Berhenti dan tunggu user memilih 1 judul.**
 
 3. **Gerbang 3 - Rancangan Adegan & Naskah Voice Over Utuh**
-   Setelah user memilih judul, rancang konsep produksinya: Judul Layar 2 baris + kicker, format rasio (default 9:16, 45-60 detik; atau 16:9), urutan palet waktu (`siang-alami` -> `senja-kelam` -> `malam-sunyi` -> `badai-teror`), tabel alur adegan (*hook* 0-3 detik, *pattern interrupt* tiap 6-8 detik, klimaks, penutup menggantung), dan **naskah Voice Over (VO) utuh dari awal sampai akhir** (siap baca TTS, angka ditulis kata, jeda `...` sebelum klimaks). **Berhenti dan tunggu persetujuan user atas rancangan dan naskah VO utuhnya.**
+   Setelah user memilih judul, rancang konsep produksinya: Judul Layar 2 baris + kicker, format rasio (default 9:16, 45-60 detik; atau 16:9), urutan palet waktu (`siang-alami` -> `senja-kelam` -> `malam-sunyi` -> `badai-teror`), tabel alur adegan (*hook* 0-3 detik, *pattern interrupt* tiap 6-8 detik, klimaks, penutup menggantung), dan **naskah Voice Over (VO) utuh dari awal sampai akhir** (siap baca TTS, angka ditulis kata, jeda `...` sebelum klimaks). Bila cerita membutuhkan dialog, tulis naskah per baris berlabel (`NARATOR:`, `IBU:`, `NENEK:`, ...) dan sertakan **Daftar Pemeran Suara** (label, umur, karakter suara) sesuai `references/mode-dialog.md`. **Berhenti dan tunggu persetujuan user atas rancangan dan naskah VO utuhnya.**
 
 4. **Gerbang 4 - Pembuatan Voice Over Resmi (Suara `Velora` di ElevenLabs)**
-   Setelah user menyetujui naskah VO utuh, buat audio voice over menggunakan **suara `Velora` di ElevenLabs** (suara resmi kanal ini; tempo pendongeng horor yang tenang, rendah, dan mencekam, ±2,5 kata/detik, pangkas jeda mati berlebih). Simpan klip ke `assets/audio/` dan perdengarkan ke user. **Berhenti dan tunggu user menyetujui hasil suara Velora.**
+   Setelah user menyetujui naskah VO utuh, buat audio voice over menggunakan **suara `Velora` di ElevenLabs** (suara resmi kanal ini; tempo pendongeng horor yang tenang, rendah, dan mencekam, ±2,5 kata/detik, pangkas jeda mati berlebih). Simpan klip ke `assets/audio/` dan perdengarkan ke user. **Mode Dialog:** baris `NARATOR` tetap Velora; tiap tokoh diberi suara ElevenLabs sendiri (cari di `creative_list_voices`, atau rancang dengan `creative_design_voice` lalu simpan pilihan user dengan `creative_save_designed_voice`), satu klip per baris (`narator-01.mp3`, `dialog-02-ibu.mp3`, ...). **Berhenti dan tunggu user menyetujui hasil suara Velora (dan setiap suara tokoh bila ada dialog).**
 
 5. **Gerbang 5 - Foto Storyboard Lengkap dari Awal Sampai Akhir Video**
-   Setelah user menyetujui suara Velora, buat dan tampilkan **foto storyboard lengkap dari awal sampai akhir video** (potret seluruh adegan kunci berurutan sesuai durasi VO, menampilkan pergeseran palet waktu, pose siluet, judul layar, kutipan klimaks, dan label lokasi penutup). **Berhenti dan tunggu user meninjau ulang serta menyetujui storyboard.** Jika ada revisi visual, perbaiki di tahap ini sebelum masuk produksi video.
+   Setelah user menyetujui suara Velora, buat dan tampilkan **foto storyboard lengkap dari awal sampai akhir video** (potret seluruh adegan kunci berurutan sesuai durasi VO, menampilkan pergeseran palet waktu, pose siluet, judul layar, kutipan klimaks, dan label lokasi penutup; bila ada dialog, satu potret di tengah setiap baris dialog dengan keterangan siapa yang bicara). **Berhenti dan tunggu user meninjau ulang serta menyetujui storyboard.** Jika ada revisi visual, perbaiki di tahap ini sebelum masuk produksi video.
 
 6. **Gerbang 6 - Pembuatan Video Animasi Penuh & Revisi 1 Kalimat**
-   Hanya setelah storyboard disetujui user, bangun seluruh adegan video animasi di `scene.html` (pakai `python3 scripts/mf.py baru <proyek> --dasar horor-2d --rasio 9:16`), sinkronkan subtitle per kata dengan audio Velora (`mf.py kata`), tambahkan musik ambient horor (*ducking*) dan SFX di jeda VO, serta lakukan audit zona aman dari `references/gaya-horor-anime.md`. Sebelum setiap revisi, wajib jalankan `python3 scripts/mf.py cadangan <proyek> "<catatan>"` (dan `pulihkan` jika ingin kembali).
+   Hanya setelah storyboard disetujui user, bangun seluruh adegan video animasi di `scene.html` (pakai `python3 scripts/mf.py baru <proyek> --dasar horor-2d --rasio 9:16`), sinkronkan subtitle per kata dengan audio Velora (`mf.py kata`; Mode Dialog: klip dialog diberi `pembicara` di `SCENE.audio.vo`, warna subtitle per pembicara di `SUBV.pembicara`, siluet pembicara bergerak lewat `tokohGerak(..., {bicara: sedangBicara(t, 'LABEL')})`), tambahkan musik ambient horor (*ducking*) dan SFX di jeda VO, serta lakukan audit zona aman dari `references/gaya-horor-anime.md`. Sebelum setiap revisi, wajib jalankan `python3 scripts/mf.py cadangan <proyek> "<catatan>"` (dan `pulihkan` jika ingin kembali).
 
 7. **Gerbang 7 - Render MP4 Final & Paket Metadata Siap Upload YouTube**
    Render uji 8 detik pertama (`--sampai 8`) bila diperlukan, lalu render penuh ke MP4 standar YouTube (`-14 LUFS`). Serahkan file MP4 final bersama **Paket Metadata Siap Upload**: Judul Utama terpilih, Deskripsi SEO 2 paragraf, 5-8 Tag/Hashtag, konsep Thumbnail/Cover 3 elemen, dan 1 *Pinned Comment* pemicu diskusi.
 
 ## Aturan Penting & Gotchas
 
-- **Suara wajib `Velora` (ElevenLabs):** Selalu gunakan suara `Velora` untuk voice over final setelah naskah VO disetujui di Gerbang 3.
-- **Jangan pernah lompati gerbang persetujuan:** Urutan ketat adalah `Judul Utama -> 5 Judul Rekomendasi (Skor Like/Share/CTR) -> Rancangan & VO Utuh -> Audio Velora -> Foto Storyboard Lengkap -> Buat Video`.
+- **Suara wajib `Velora` (ElevenLabs):** Selalu gunakan suara `Velora` untuk narasi/voice over final setelah naskah VO disetujui di Gerbang 3.
+- **Dialog mengikuti naskah:** suara tokoh hanya dibuat untuk baris dialog berlabel di naskah yang disetujui; tokoh tidak boleh memakai Velora; dialog pendek (≤12 kata per baris), Shorts maks 2-3 tokoh bersuara; suara tokoh yang disetujui dicatat di `naskah.md` agar konsisten antar-episode. Jangan mengulang panggilan generate suara tanpa izin user (memakan kredit).
+- **Jangan pernah lompati gerbang persetujuan:** Urutan ketat adalah `Judul Utama -> 5 Judul Rekomendasi (Skor Like/Share/CTR) -> Rancangan & VO Utuh -> Audio Velora (+ Suara Tokoh) -> Foto Storyboard Lengkap -> Buat Video`.
 - **Adegan siang wajib berwarna alami:** Selalu gunakan palet `siang-alami` (langit biru berawan, pohon hijau alami, jalan cokelat), jangan monokrom gelap-putih.
 - **Video panjang dirender per bab:** jangan merender 20+ menit dalam satu proyek. Satu proyek per bab (3-4 menit, `--fps 24`), lalu `python3 scripts/mf.py gabung ... --out antologi.mp4 --judul "A|B|C"` yang juga menghasilkan daftar chapter YouTube. Palet `kelir-lampu` (satu cahaya hangat, siluet pekat) dipakai konsisten sepanjang antologi sebagai identitas seri.
 - **Template bawaan = cerita 50 detik utuh** (`scene.html`): palet berpindah halus lewat daftar `WAKTU` (siang -> maghrib -> malam -> badai -> fajar), tokoh berjalan lewat jalur `RANI`, sosok tinggi tanpa wajah, petir (`PETIR`), hujan, kunang-kunang, kamera `SHOT`, serta layout otomatis 9:16 dan 16:9. Ganti naskah di `NASKAH`, jalur tokoh di `RANI`, waktu cuaca di `WAKTU`/`PETIR`. Jangan menulis adegan dari nol.

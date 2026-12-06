@@ -557,7 +557,8 @@ const GAMBAR = {
 
 /* ==== [6] OBJEK HOROR, DAFTAR DUNIA & DATA CERITA ==== */
 // Rig siluet tokoh bersendi, deterministik dari t. o: {pose: 'berjalan'|'berdiri'|'menoleh'|'terkejut'|'menunjuk', hadap: 1|-1,
-//   prop: 'lentera', nyala: 0..1 (api lentera), laju: 0..1 (ayun kaki; 0 = diam), sejak: detik sejak pose mulai (hentakan terkejut)}
+//   prop: 'lentera', nyala: 0..1 (api lentera), laju: 0..1 (ayun kaki; 0 = diam), sejak: detik sejak pose mulai (hentakan terkejut),
+//   bicara: 0..1 (Mode Dialog: kepala mengangguk halus + tangan bergestur; isi dengan sedangBicara(t, 'NAMA'))}
 function tokohGerak(c, x, y, s, t, o = {}) {
   const pose = o.pose || 'berjalan', hd = o.hadap ?? 1, prop = o.prop || null, nyala = o.nyala ?? 1;
   const laju = o.laju ?? (pose === 'berjalan' ? 1 : 0), ph = Math.sin(t * 4.8), langkah = ph * laju;
@@ -571,8 +572,9 @@ function tokohGerak(c, x, y, s, t, o = {}) {
   c.beginPath(); c.moveTo(-4, -58); c.lineTo(-6 + kA * .7, -28); c.lineTo(-4 + kA, 0); c.stroke();
   c.beginPath(); c.moveTo(5, -58); c.lineTo(7 + kB * .7, -28); c.lineTo(5 + kB, 0); c.stroke();
   c.beginPath(); c.moveTo(-14, -124); c.lineTo(15, -124); c.lineTo(20, -54); c.lineTo(-22, -54); c.closePath(); c.fill();   // badan & mantel
+  const bic = o.bicara ?? 0, angguk = bic * Math.sin(t * 9.5) * 2.2;                                                  // Mode Dialog
   const gKep = pose === 'menoleh' ? -6 : pose === 'terkejut' ? 3 : 0;
-  c.beginPath(); c.arc(2 + gKep, -142, 14, 0, TAU); c.fill();                                                          // kepala (tanpa wajah)
+  c.beginPath(); c.arc(2 + gKep, -142 + angguk, 14, 0, TAU); c.fill();                                                          // kepala (tanpa wajah)
   const kib = Math.sin(t * 3.1) * 7 * (1 + BADAIK * 1.6);                                                              // syal: kencang saat badai
   c.beginPath(); c.moveTo(-10, -134); c.quadraticCurveTo(-26, -128 + kib, -36, -114 + kib * 1.2);
   c.lineTo(-24, -110 + kib * .8); c.closePath(); c.fill();
@@ -583,10 +585,11 @@ function tokohGerak(c, x, y, s, t, o = {}) {
   if (pose === 'menunjuk') { tx = 48; ty = -114; }
   else if (pose === 'terkejut') { tx = 30; ty = -132; }
   else if (prop === 'lentera') { tx = 28; ty = -86; }
+  else if (bic > 0) { tx = 26 + Math.sin(t * 6.3) * 6 * bic; ty = -98 + Math.sin(t * 4.1) * 8 * bic; }   // gestur bicara
   else { tx = 14 + langkah * 14; ty = -78; }
   c.beginPath(); c.moveTo(11, -118); c.lineTo(tx, ty); c.stroke();
   c.strokeStyle = rgba(PAL.rim, .55); c.lineWidth = 2.4;                                                                // rim cahaya tipis
-  c.beginPath(); c.arc(2 + gKep, -142, 14, -Math.PI * .7, Math.PI * .2); c.stroke();
+  c.beginPath(); c.arc(2 + gKep, -142 + angguk, 14, -Math.PI * .7, Math.PI * .2); c.stroke();
   if (prop === 'lentera') {
     const ayun = Math.sin(t * 4.8) * 3 * (laju > .1 ? 1 : .35);
     c.strokeStyle = PAL.tinta; c.lineWidth = 2.5; c.beginPath(); c.moveTo(tx, ty); c.lineTo(tx + ayun, ty + 14); c.stroke();
@@ -783,7 +786,7 @@ const DUNIA = [
     ekstra: (c, t) => {
       jalanSetapak(c, 480, 1980, 620, 1345, 360, 44);
       const r = stateRani(t);
-      if (r) tokohGerak(c, r.x, r.y, r.s, t, r);
+      if (r) tokohGerak(c, r.x, r.y, r.s, t, Object.assign(r, {bicara: sedangBicara(t, 'RANI')}));   // Mode Dialog: bergerak saat klip RANI terdengar
       larutCahaya(c, 500, 1452, t, T_HILANG, PAL.aksen, 190);
       lenteraTanah(c, 500, 1452, t, sstep(T_HILANG + .6, T_HILANG + 1.6, t));
     },
@@ -929,7 +932,9 @@ const LBL = [   // [label, muncul, hilang, posisi()]
   [label({teks: 'Jalan Ujung Desa', dx: 190, dy: -230, warna: LW[0], warnaTeks: LW[1], ukuran: TEGAK ? 50 : 40}), 45.6, 49.4, () => layar(500, 1410, .72)]
 ];
 // Subtitle: y .855 H (tegak) agar tokoh (kaki ≤ y 1560) tak pernah tertimpa; font mengecil otomatis bila frasa melebar.
-const SUBV = {gaya: 'polos', font: TEGAK ? "700 60px 'Zen Maru Gothic'" : "700 50px 'Zen Maru Gothic'", aksen: PAL0.aksen};
+// Mode Dialog: warna subtitle per pembicara (nama = `pembicara` di SCENE.audio.vo). Narator (tanpa pembicara) tetap putih.
+const SUBV = {gaya: 'polos', font: TEGAK ? "700 60px 'Zen Maru Gothic'" : "700 50px 'Zen Maru Gothic'", aksen: PAL0.aksen,
+  pembicara: {IBU: {warna: '#FFD9A8', miring: true}, NENEK: {warna: '#C9D6FF', miring: true}, REMAJA: {warna: '#BFF0D0', miring: true}, RANI: {warna: '#FFE7B0', miring: true}}};
 const kataDari = (s, t0, t1) => { const w = s.split(' '), d = (t1 - t0) / w.length; return w.map((x, i) => ({w: x, t0: t0 + i * d, t1: t0 + (i + .9) * d})); };
 // NASKAH VO DEMO (waktu perkiraan). Bila kata.js (hasil `mf.py kata` dari VO asli) ada, dialah yang dipakai.
 const NASKAH = [
@@ -959,6 +964,9 @@ const SCENE = {
   // VO asli: simpan sebagai assets/audio/vo.mp3 lalu jalankan `mf.py kata`. `teks` harus sama dengan naskah VO.
   audio: {
     vo: [{src: 'assets/audio/vo.mp3', at: .3, teks: NASKAH.map(n => n[2]).join(' ')}],
+    // Mode Dialog: satu klip per baris dialog, beri `pembicara` (sama dengan kunci SUBV.pembicara), lalu `mf.py kata`. Contoh:
+    //   {src: 'assets/audio/narator-01.mp3', at: .3,  teks: '...'},                         // Velora (narator)
+    //   {src: 'assets/audio/dialog-03-nenek.mp3', at: 25.6, teks: 'Jangan menoleh, Nduk.', pembicara: 'NENEK'},
     music: {src: 'assets/audio/drone-gelap.mp3', vol: .17, duck: true},
     loops: [
       {src: 'assets/audio/jangkrik.mp3', a: 3, b: 33, vol: .12},

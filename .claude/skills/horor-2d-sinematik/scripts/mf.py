@@ -414,7 +414,11 @@ def cmd_kata(a):
                 t0 = a0 + acc / jb * (b0 - a0)
                 acc += bt[i]
                 t1 = a0 + acc / jb * (b0 - a0)
-                semua.append({'w': kata[i], 't0': round(at + t0, 3), 't1': round(at + t1 - 0.001, 3)})
+                k = {'w': kata[i], 't0': round(at + t0, 3), 't1': round(at + t1 - 0.001, 3)}
+                if v.get('pembicara'):       # Mode Dialog: tandai pembicara (subtitle berwarna & tokoh bergerak saat bicara)
+                    k['p'] = v['pembicara']
+                semua.append(k)
+    semua.sort(key=lambda k: k['t0'])
     (p / 'kata.js').write_text('/* dibuat mf.py kata: perkiraan waktu kata VO (±0,15 dtk). Boleh dikoreksi manual. */\nwindow.KATA=' +
                                json.dumps(semua, ensure_ascii=False) + ';\n', encoding='utf-8')
     print(f'{len(semua)} kata -> {p / "kata.js"}  (perkiraan dari durasi & jeda suara; cek dengan potret di detik kata kunci)')

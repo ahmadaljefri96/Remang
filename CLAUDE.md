@@ -18,8 +18,9 @@ Setiap kali user meminta **membuat, merancang, menulis, atau merevisi konten vid
    7. Render MP4 final & paket metadata YouTube aman monetisasi
 
    Di setiap gerbang: **berhenti dan tunggu persetujuan/pilihan eksplisit user** sebelum lanjut ke gerbang berikutnya.
-4. **Suara voice over final selalu `Velora` di ElevenLabs.** Cari `voice_id` Velora lewat tool ElevenLabs yang tersedia (misalnya `creative_list_voices`); jangan pernah menebak `voice_id` dan jangan mengganti suara lain tanpa izin user.
-5. Sebelum setiap revisi proyek video, jalankan `python3 .claude/skills/horor-2d-sinematik/scripts/mf.py cadangan <proyek> "<catatan>"`.
+4. **Suara narator (voice over narasi) selalu `Velora` di ElevenLabs.** Cari `voice_id` Velora lewat tool ElevenLabs yang tersedia (misalnya `creative_list_voices`); jangan pernah menebak `voice_id` dan jangan mengganti suara lain tanpa izin user.
+5. **Mode Dialog mengikuti naskah:** jika naskah memuat baris dialog berlabel tokoh (mis. `IBU:`, `NENEK:`, `REMAJA:`) atau user memintanya, baca dan ikuti `.claude/skills/horor-2d-sinematik/references/mode-dialog.md`. Velora tetap narator; tiap tokoh mendapat suara ElevenLabs sendiri (bukan Velora) yang harus disetujui user di Gerbang 4. Jika naskah tidak menyuruh dialog, jangan menambahkan dialog.
+6. Sebelum setiap revisi proyek video, jalankan `python3 .claude/skills/horor-2d-sinematik/scripts/mf.py cadangan <proyek> "<catatan>"`.
 
 ## Lingkungan & alat
 

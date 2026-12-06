@@ -1,5 +1,11 @@
 # Riwayat Versi
 
+## v3.1.0
+- **Mode Dialog** (opsional, mengikuti naskah): Velora tetap narator, tiap tokoh (ibu, nenek, remaja, dst.) bersuara ElevenLabs sendiri, satu klip per baris. Panduan baru `references/mode-dialog.md`; Gerbang 3-6 di `SKILL.md` diperbarui.
+- `mf.py kata`: klip VO dengan `pembicara` memberi penanda `p` pada setiap kata di `kata.js`; kata diurutkan menurut waktu.
+- `core.html`: subtitle berwarna/miring per pembicara (`SCENE.sub.pembicara`), frasa terpotong saat pembicara berganti, helper `sedangBicara(t, label)`.
+- `scene.html`: `tokohGerak` mendukung `bicara` (angguk kepala + gestur tangan); contoh warna `SUBV.pembicara` dan contoh klip dialog di `SCENE.audio.vo`.
+
 ## v3.0.1
 - Prioritaskan `gsap.min.js` lokal di `core.html` (CDN hanya sebagai cadangan) agar pemuatan halaman instan saat offline atau jaringan lambat.
 - Samakan standar zona aman kaki siluet tokoh menjadi `y = 1560` (koordinat dunia) di `SKILL.md` dan `references/gaya-horor-anime.md`.
