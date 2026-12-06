@@ -16,7 +16,7 @@ Butuh: Python 3.8+, Google Chrome (atau Edge/Chromium/Brave), dan ffmpeg (untuk 
 
 Env opsional: CHROME=/path/chrome, FFMPEG=/path/ffmpeg, MF_PORT=9333.
 """
-import argparse, base64, datetime, json, os, pathlib, platform, re, shutil, socket, struct, subprocess, sys, tempfile, time, urllib.request
+import argparse, base64, datetime, json, math, os, pathlib, platform, re, shutil, socket, struct, subprocess, sys, tempfile, time, urllib.request
 
 SKILL = pathlib.Path(__file__).resolve().parent.parent
 MESIN = SKILL / 'assets' / 'mesin'
@@ -438,63 +438,114 @@ def cmd_kata(a):
 
 
 # ---------------------------------------------------------------- render MP4
-def campur_audio(p, plan, dur, out_m4a, ff, lufs=-14.0):
-    """Campur VO + SFX + musik + ambient jadi satu M4A.
-    Musik mengecil otomatis (sidechain) hanya saat ada VO/SFX; ambient (angin, jangkrik, hujan) tidak ikut menekan musik.
-    Hasil dinormalkan ke `lufs` (YouTube: -14)."""
-    inputs, filters = [], []
+def ukur_lufs(ff, path):
+    """Loudness terintegrasi (LUFS) & true peak (dBTP) sebuah berkas audio."""
+    r = subprocess.run([ff, '-hide_banner', '-i', str(path), '-af', 'loudnorm=print_format=json', '-f', 'null', '-'],
+                       capture_output=True, text=True)
+    j = json.loads(r.stderr[r.stderr.rindex('{'):r.stderr.rindex('}') + 1])
+    return j
 
-    def add(src, at, vol, extra='', loop=False):
-        path = p / src
+
+def ratakan_vo(ff, src, tmp, db=0.0, target=-20.0):
+    """Ratakan satu klip VO: dynaudnorm (bisikan & kalimat keras dalam satu klip jadi setara), lalu gain
+    ke `target` LUFS + `db` (penguat khusus per klip, mis. +4 untuk bisikan). Hasil: WAV sementara."""
+    lev = tmp / (src.stem + '.lev.wav')
+    subprocess.run([ff, '-y', '-loglevel', 'error', '-i', str(src), '-af',
+                    'aresample=44100,aformat=channel_layouts=stereo,dynaudnorm=f=200:g=11:m=12:p=0.92:r=0.6',
+                    '-c:a', 'pcm_s16le', str(lev)], check=True)
+    L = float(ukur_lufs(ff, lev)['input_i'])
+    gain = (target - L) + db if L > -70 else db
+    return lev, 10 ** (gain / 20), L
+
+
+def campur_audio(p, plan, dur, out_m4a, ff, lufs=-14.0, tp=-1.5):
+    """Campur VO + SFX + musik + ambient jadi satu M4A, siap speaker HP.
+    1. Tiap klip VO diratakan (dynaudnorm + gain ke -20 LUFS) lalu diberi `db` per klip (SCENE.audio.vo[i].db),
+       bus VO diberi kompresor ringan → narator, dialog, bisikan, teriakan terdengar setara.
+    2. Musik & ambient (hujan, angin, jangkrik) menunduk TEPAT di setiap klip VO (amplop dari waktu klip):
+       bawaan -11 dB (`plan.duckDb`), per klip bisa lebih dalam (`duckDb` di klip VO, mis. -12 untuk bisikan).
+       Loop bisa dikecualikan dengan `duck: false`. SFX tidak ditekan.
+    3. Master: loudnorm dua lintasan (linear) ke `lufs` dengan true peak ≤ `tp` dBTP, diverifikasi setelah AAC."""
+    inputs, filters = [], []
+    tmp = pathlib.Path(tempfile.mkdtemp(prefix='campur-'))
+
+    def add(path, at, vol, extra='', loop=False):
+        path = pathlib.Path(path)
         if not path.exists():
-            print(f'   ! audio tidak ada, dilewati: {src}')
+            print(f'   ! audio tidak ada, dilewati: {path.name}')
             return None
         k = len(filters)
         if loop:
             inputs.extend(['-stream_loop', '-1'])
         inputs.extend(['-i', str(path)])
         ms = int(round(max(0.0, float(at)) * 1000))
-        filters.append(f'[{k}:a]aresample=44100,aformat=channel_layouts=stereo{extra},volume={vol},adelay={ms}|{ms}[a{k}]')
+        filters.append(f'[{k}:a]aresample=44100,aformat=channel_layouts=stereo{extra},volume={vol:.5f},adelay={ms}|{ms}[a{k}]')
         return f'[a{k}]'
 
-    suara = [add(v['src'], v.get('at', 0), v.get('vol', 1)) for v in plan.get('vo') or [] if float(v.get('at', 0)) < dur]
-    suara += [add(x['src'], x.get('at', 0), x.get('vol', .5)) for x in plan.get('sfx') or [] if float(x.get('at', 0)) < dur]
-    suara = [x for x in suara if x]
+    vo, jendela = [], []                                   # jendela = [(mulai, akhir, faktor_duck)]
+    duck_db = float(plan.get('duckDb', -11))
+    for v in plan.get('vo') or []:
+        at = float(v.get('at', 0))
+        f = p / v['src']
+        if at >= dur or not f.exists():
+            continue
+        lev, g, L = ratakan_vo(ff, f, tmp, float(v.get('db', 0)))
+        g *= float(v.get('vol', 1))
+        print(f'   VO {f.name:28s} {L:6.1f} LUFS → gain {20 * math.log10(g):+5.1f} dB' + (f'  (khusus {float(v["db"]):+g} dB)' if v.get('db') else ''))
+        vo.append(add(lev, at, g))
+        jendela.append((at, at + durasi_audio(ff, lev), 10 ** (float(v.get('duckDb', duck_db)) / 20)))
+    vo = [x for x in vo if x]
+    sfx = [add(p / x['src'], x.get('at', 0), x.get('vol', .5)) for x in plan.get('sfx') or [] if float(x.get('at', 0)) < dur]
+    sfx = [x for x in sfx if x]
+
+    # amplop ducking halus: turun 0,15 dtk sebelum klip, naik lagi 0,45 dtk sesudahnya
+    if jendela:
+        bag = []
+        for a, b, fk in jendela:
+            s = f'min(max((t-{a - .15:.3f})/0.15,0),1)*min(max(({b + .45:.3f}-t)/0.45,0),1)'
+            bag.append(f'(1-{1 - fk:.4f}*{s})')
+        amplop = ',volume=eval=frame:volume=\'' + 'min(' * (len(bag) - 1) + bag[0] + ''.join(f',{x})' for x in bag[1:]) + '\''
+    else:
+        amplop = ''
     m = plan.get('music')
-    musik = add(m['src'], m.get('at', 0), m.get('vol', .15), f',atrim=0:{dur:.2f},afade=t=out:st={max(0, dur - 2):.2f}:d=1.8', loop=True) if m else None
+    musik = add(p / m['src'], m.get('at', 0), m.get('vol', .15),
+                f',atrim=0:{dur:.2f},afade=t=out:st={max(0, dur - 2):.2f}:d=1.8' + (amplop if m.get('duck', True) else ''), loop=True) if m else None
     ambient = []
     for lp in plan.get('loops') or []:
         a0, b0 = float(lp.get('a', lp.get('from', 0))), min(float(lp.get('b', lp.get('to', dur))), dur)
         if b0 > a0:
-            ambient.append(add(lp['src'], a0, lp.get('vol', .12), f',atrim=0:{b0 - a0:.2f},asetpts=N/SR/TB,afade=t=in:d=0.5,'
-                                                                   f'afade=t=out:st={max(0, b0 - a0 - .7):.2f}:d=0.7', loop=True))
+            ambient.append(add(p / lp['src'], 0, lp.get('vol', .12),
+                               f',atrim=0:{b0 - a0:.2f},asetpts=N/SR/TB,afade=t=in:d=0.5,afade=t=out:st={max(0, b0 - a0 - .7):.2f}:d=0.7,'
+                               f'adelay={int(a0 * 1000)}|{int(a0 * 1000)},apad=whole_dur={dur:.2f}' + (amplop if lp.get('duck', True) else ''), loop=True))
     ambient = [x for x in ambient if x]
-    if not (suara or musik or ambient):
+    if not (vo or sfx or musik or ambient):
         return False
-    duck = bool(musik and suara and m.get('duck', True))
     rantai, akhir = [], []
-    if suara:
-        mx = ''.join(suara) + f'amix=inputs={len(suara)}:normalize=0:dropout_transition=0'
-        if duck:
-            rantai.append(mx + ',asplit=2[suara][kunci]')
-            rantai.append(f'{musik}[kunci]sidechaincompress=threshold=0.03:ratio=6:attack=40:release=500[musikd]')
-            akhir += ['[suara]', '[musikd]']
-        else:
-            rantai.append(mx + '[suara]')
-            akhir.append('[suara]')
-            if musik:
-                akhir.append(musik)
-    elif musik:
-        akhir.append(musik)
-    akhir += ambient
+    if vo:
+        rantai.append(''.join(vo) + (f'amix=inputs={len(vo)}:normalize=0:dropout_transition=0,' if len(vo) > 1 else '')
+                      + 'acompressor=threshold=0.1:ratio=2.5:attack=8:release=160:makeup=1.4[vobus]')
+        akhir.append('[vobus]')
+    akhir += sfx + ([musik] if musik else []) + ambient
     tutup = f'apad=whole_dur={dur:.2f},atrim=0:{dur:.2f}[mix]'
     rantai.append((f'{akhir[0]}{tutup}' if len(akhir) == 1 else ''.join(akhir) + f'amix=inputs={len(akhir)}:normalize=0:dropout_transition=0,{tutup}'))
     fc = ';'.join(filters + rantai)
-    raw = str(out_m4a) + '.wav'
-    subprocess.run([ff, '-y', '-loglevel', 'error', *inputs, '-filter_complex', fc, '-map', '[mix]', '-c:a', 'pcm_s16le', raw], check=True)
-    subprocess.run([ff, '-y', '-loglevel', 'error', '-i', raw, '-af', f'loudnorm=I={lufs:g}:TP=-1.5:LRA=11', '-ar', '44100',
-                    '-c:a', 'aac', '-b:a', '192k', str(out_m4a)], check=True)
-    os.remove(raw)
+    raw = tmp / 'mix.wav'
+    subprocess.run([ff, '-y', '-loglevel', 'error', *inputs, '-filter_complex', fc, '-map', '[mix]', '-c:a', 'pcm_s24le', str(raw)], check=True)
+    # master: penguatan linear ke target + limiter true-peak, diukur ulang setelah AAC sampai pas (±0,3 LU, TP ≤ tp)
+    j = ukur_lufs(ff, raw); gain, batas = lufs - float(j['input_i']), tp - .6
+    for _ in range(5):
+        subprocess.run([ff, '-y', '-loglevel', 'error', '-i', str(raw), '-af',
+                        f'volume={gain:.2f}dB,aresample=176400,alimiter=limit={10 ** (batas / 20):.4f}:attack=1.5:release=80:level=false,aresample=44100',
+                        '-c:a', 'aac', '-b:a', '192k', str(out_m4a)], check=True)
+        h = ukur_lufs(ff, out_m4a)
+        I, T = float(h['input_i']), float(h['input_tp'])
+        print(f'   master: {I:.1f} LUFS · true peak {T:.1f} dBTP (target {lufs:g} / ≤{tp:g})')
+        if T <= tp and abs(I - lufs) <= .3:
+            break
+        gain += lufs - I
+        if T > tp:
+            batas -= T - tp + .1
+    shutil.rmtree(tmp, ignore_errors=True)
     return True
 
 

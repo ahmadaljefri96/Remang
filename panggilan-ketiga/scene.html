@@ -954,6 +954,9 @@ const VO = [
   ['dialog-13-ibu', 58.18, 3.71, 'Nenek? Nenek kan sudah tiga tahun nggak ada, Dim.', 'IBU'],
   ['narator-14', 62.59, 4.26, 'Jadi kalau malam ini namamu dipanggil... hitung dulu.']
 ];
+// Mixing (permintaan revisi): VO diratakan mesin; db = penguat khusus, duckDb = kedalaman ducking saat klip ini bicara
+const MIX = {'dialog-05-nenek': {db: 4, duckDb: -12}, 'dialog-12-dimas': {db: 4, duckDb: -12}, 'narator-14': {db: 4, duckDb: -12},
+  'narator-08': {duckDb: -12}, 'dialog-03-ibu-palsu': {duckDb: -12}, 'dialog-07-ibu-palsu': {duckDb: -12}};
 const KATA_DEMO = VO.flatMap(([f, a, d, s, p]) => kataDari(s, a, a + d, p));
 grainOn(.12, 'overlay', X);
 
@@ -1304,13 +1307,15 @@ const SCENE = {
   gambar: {},
   sub: Object.assign({y: TEGAK ? .855 : .88, maks: 4, kunci: ['tengah', 'malam', 'ketiga', 'Ibu', 'Nenek', 'padam', 'tinggi', 'tiga', 'hitung']}, SUBV),
   audio: {
-    vo: VO.map(([f, at, d, teks, p]) => Object.assign({src: 'assets/audio/' + f + '.mp3', at, teks}, p ? {pembicara: p} : {})),
+    vo: VO.map(([f, at, d, teks, p]) => Object.assign({src: 'assets/audio/' + f + '.mp3', at, teks}, p ? {pembicara: p} : {}, MIX[f] || {})),
+    duckDb: -11,                                          // musik & ambient menunduk -11 dB di setiap klip VO
     music: {src: 'assets/audio/drone-gelap.mp3', vol: .17, duck: true},
     loops: [
       {src: 'assets/audio/jangkrik.mp3', a: 0, b: 25, vol: .14},
-      {src: 'assets/audio/angin-malam.mp3', a: 6, b: 44, vol: .16},
+      {src: 'assets/audio/angin-malam.mp3', a: 6, b: 38.4, vol: .16},
+      {src: 'assets/audio/angin-malam.mp3', a: 38, b: 46, vol: .08},          // -6 dB di klimaks (38–46)
       {src: 'assets/audio/detak-jantung.mp3', a: 30.3, b: 34.6, vol: .22},
-      {src: 'assets/audio/hujan-deras.mp3', a: 38.4, b: 46.5, vol: .2},
+      {src: 'assets/audio/hujan-deras.mp3', a: 38.4, b: 46.5, vol: .1},        // -6 dB (semula .2)
       {src: 'assets/audio/angin-malam.mp3', a: 62.5, b: 68, vol: .2}
     ],
     sfx: [   // hening (34,7–35,9) sebelum klimaks: tanpa SFX
@@ -1320,10 +1325,10 @@ const SCENE = {
       {src: 'assets/audio/derit-pintu.mp3', at: 27.4, vol: .4},
       {src: 'assets/audio/whoosh-berat.mp3', at: 30.1, vol: .35},
       {src: 'assets/audio/glitch-pendek.mp3', at: 37.85, vol: .3},
-      {src: 'assets/audio/impact-sinematik.mp3', at: 39.5, vol: .85},
-      {src: 'assets/audio/kerikil-genteng.mp3', at: 40.5, vol: .3},
-      {src: 'assets/audio/impact-sinematik.mp3', at: 41.25, vol: .55},
-      {src: 'assets/audio/drop-sub.mp3', at: 42.55, vol: .6},
+      {src: 'assets/audio/impact-sinematik.mp3', at: 39.5, vol: .5},
+      {src: 'assets/audio/kerikil-genteng.mp3', at: 40.5, vol: .18},
+      {src: 'assets/audio/impact-sinematik.mp3', at: 41.25, vol: .3},
+      {src: 'assets/audio/drop-sub.mp3', at: 42.55, vol: .38},
       {src: 'assets/audio/whoosh-panjang.mp3', at: 45.4, vol: .35},
       {src: 'assets/audio/riser-panjang.mp3', at: 57.9, vol: .35},
       {src: 'assets/audio/impact-sinematik.mp3', at: 58.9, vol: .5},
