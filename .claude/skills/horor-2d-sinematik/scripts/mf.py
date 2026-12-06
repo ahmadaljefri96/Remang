@@ -447,11 +447,12 @@ def ukur_lufs(ff, path):
 
 
 def ratakan_vo(ff, src, tmp, db=0.0, target=-20.0):
-    """Ratakan satu klip VO: dynaudnorm (bisikan & kalimat keras dalam satu klip jadi setara), lalu gain
+    """Ratakan satu klip VO: kompresor ringan seketika (bisikan & kalimat keras dalam satu klip jadi setara;
+    JANGAN dynaudnorm: penguatannya naik pelan dari awal klip sehingga kata pertama, mis. "Dimas...", tenggelam), lalu gain
     ke `target` LUFS + `db` (penguat khusus per klip, mis. +4 untuk bisikan). Hasil: WAV sementara."""
     lev = tmp / (src.stem + '.lev.wav')
     subprocess.run([ff, '-y', '-loglevel', 'error', '-i', str(src), '-af',
-                    'aresample=44100,aformat=channel_layouts=stereo,dynaudnorm=f=200:g=11:m=12:p=0.92:r=0.6',
+                    'aresample=44100,aformat=channel_layouts=stereo,acompressor=threshold=0.06:ratio=3:attack=4:release=180:knee=4:makeup=2',
                     '-c:a', 'pcm_s16le', str(lev)], check=True)
     L = float(ukur_lufs(ff, lev)['input_i'])
     gain = (target - L) + db if L > -70 else db
@@ -460,7 +461,7 @@ def ratakan_vo(ff, src, tmp, db=0.0, target=-20.0):
 
 def campur_audio(p, plan, dur, out_m4a, ff, lufs=-14.0, tp=-1.5):
     """Campur VO + SFX + musik + ambient jadi satu M4A, siap speaker HP.
-    1. Tiap klip VO diratakan (dynaudnorm + gain ke -20 LUFS) lalu diberi `db` per klip (SCENE.audio.vo[i].db),
+    1. Tiap klip VO diratakan (kompresor ringan + gain ke -20 LUFS) lalu diberi `db` per klip (SCENE.audio.vo[i].db),
        bus VO diberi kompresor ringan → narator, dialog, bisikan, teriakan terdengar setara.
     2. Musik & ambient (hujan, angin, jangkrik) menunduk TEPAT di setiap klip VO (amplop dari waktu klip):
        bawaan -11 dB (`plan.duckDb`), per klip bisa lebih dalam (`duckDb` di klip VO, mis. -12 untuk bisikan).
