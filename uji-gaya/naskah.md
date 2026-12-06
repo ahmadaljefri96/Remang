@@ -9,5 +9,6 @@ Proyek contoh, bukan video. Lima suasana × 2 detik untuk memeriksa kit [12]:
 | 4–6 | fajar | interior kamar | sinar pagi volumetrik + debu, anak duduk |
 | 6–8 | senja-kelam | eksterior danau | awan kembang kol disinari dari bawah, kilau air, ibu meraih anak |
 | 8–10 | siang-alami | eksterior sawah | awan siang, sawah terasering, tokoh berjalan |
+| 10–12 | malam-sunyi | deret pose | 9 pose boneka untuk cek rig |
 
-Cek: `python3 .claude/skills/horor-2d-sinematik/scripts/mf.py potret uji-gaya --t 1,3,5,7,9`
+Cek: `python3 .claude/skills/horor-2d-sinematik/scripts/mf.py potret uji-gaya --t 1,3,5,7,9,11`

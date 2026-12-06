@@ -1,5 +1,13 @@
 # Riwayat Versi
 
+## v3.3.1
+- Siluet `boneka` ditulis ulang ke gaya manekin referensi: ruas meruncing berujung lurus + sendi bulat, badan berpinggang, bahu membulat, telapak kaki & tangan, leher pendek, rahang; kuncir jatuh ke belakang; pose `berlutut` benar (lutut di tanah); cahaya tepi tipis tegas (`rimLebar`).
+- `perabot()` baru: meja, kursi, dipan, lemari, rak (botol/toples/buku), bingkai foto, jam bandul, tempayan, balok atap, tikar, kelambu, lampu minyak.
+- `tebal()` kini menyalakan tepi hanya di sisi arah cahaya (`arah`).
+- `sawahTerasering` menjadi barisan rumpun padi berperspektif bergoyang angin; celah antar petak ditutup.
+- Awan malam bertepi kebiruan terang, awan siang berbadan terang.
+- `uji-gaya/`: kamar malam lengkap perabot + deret 9 pose (detik 10–12).
+
 ## v3.3.0
 - **Standar Kualitas Referensi** (setara 3 video referensi kanal): blok baru **[12] KIT SINEMATIK** di `assets/gaya/horor-2d/scene.html` — awan bervolume kembang kol bertepi cahaya (`langitSinematik`, `awan`), siluet boneka bersendi dengan cahaya tepi lembut (`boneka`, `pose`, `siluet`), kit interior (`dindingPapan`, `anyaman`, `lantaiPapan`, `jendelaSinematik`, `tebal`, `apiLilin`, `berkasCahaya`), kit eksterior (`airKilau`, `sawahTerasering`, `rumputDepanSinematik`), dan `pascaSinematik` (jernih: kontras & saturasi, bloom ringan).
 - Kit sinematik kini jalur visual **bawaan**; Gambar Berlapis menjadi opsional untuk detail khusus.
