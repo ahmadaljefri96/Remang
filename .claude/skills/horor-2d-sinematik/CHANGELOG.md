@@ -1,5 +1,12 @@
 # Riwayat Versi
 
+## v3.2.0
+- **Jalur visual Gambar Berlapis** (bawaan untuk detail): skill membuat sendiri gambar detail lewat generator gambar (ElevenLabs Seedream 5.5 / vidIQ) dengan persetujuan biaya, lalu mesin menghidupkannya. Panduan baru `references/aset-gambar.md` (gaya kanal, templat prompt, langkah tool, resep gerak, pustaka).
+- `core.html`: modul LAPISAN GAMBAR — `SCENE.gambar` dimuat sebelum render, `latarLayar()` (plat latar ikut kamera, Ken Burns), `lukisGambar()` (subjek berlapis: melayang, napas, goyang, ombak/riak, tint, gelap, blur, cermin), `kb()`; gambar hilang tercatat sebagai error halaman.
+- `mf.py gambar`: masukkan gambar ke `assets/gambar/` (perkecil, latar hijau → transparan dengan `--hijau`).
+- Gerbang 5 dipecah 5a (daftar aset + biaya, berhenti) dan 5b (storyboard dari mesin, berhenti).
+- Pustaka gambar di root repo (`pustaka-gambar/`) agar aset dipakai ulang antar video.
+
 ## v3.1.0
 - **Mode Dialog** (opsional, mengikuti naskah): Velora tetap narator, tiap tokoh (ibu, nenek, remaja, dst.) bersuara ElevenLabs sendiri, satu klip per baris. Panduan baru `references/mode-dialog.md`; Gerbang 3-6 di `SKILL.md` diperbarui.
 - `mf.py kata`: klip VO dengan `pembicara` memberi penanda `p` pada setiap kata di `kata.js`; kata diurutkan menurut waktu.

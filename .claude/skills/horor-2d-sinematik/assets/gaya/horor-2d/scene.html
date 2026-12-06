@@ -14,6 +14,8 @@
     [7] KAMERA             [8] GAMBAR & PASCA       [9] (dihapus)
     [10] TEKS              [11] SCENE
   Kisah baru: ubah WAKTU [1], RANI/SHOT/PETIR/jendela di [6]-[7], teks & KATA [10], audio & dur [11].
+  DETAIL GAMBAR (bawaan produksi): daftarkan aset di SCENE.gambar lalu panggil latarLayar()/lukisGambar() di frame(t);
+    lihat references/aset-gambar.md bagian 7. Dunia prosedural di bawah = cadangan tanpa gambar & sumber efek (kabut, hujan, petir).
   Blok [3] [4] [5] [8] dipakai apa adanya. 9:16 dan 16:9 sama-sama didukung (BASE di [7]).
 ===================================================================================== -->
 <style>
@@ -959,6 +961,11 @@ grainOn(.12, 'overlay', X);        // butiran digambar ke kanvas X (lebih cepat)
 const SCENE = {
   dur: 50,
   kata: window.KATA || KATA_DEMO,                         // kata.js (VO asli) mengalahkan naskah demo
+  // Aset gambar (references/aset-gambar.md): {nama: 'assets/gambar/berkas.png'} — dimuat sebelum render. Contoh:
+  //   gambar: {kamar: 'assets/gambar/latar-kamar.png', kunti: 'assets/gambar/makhluk-kuntilanak.png'},
+  //   lalu di frame(t): latarLayar(X, 'kamar', {t, p: .25, zoom: kb(t, 0, 8, 1, 1.12)});
+  //                     lapis(X, .5, () => lukisGambar(X, 'kunti', {t, x: 330, y: 1500, tinggi: 820, melayang: 12, ombak: {amp: 14}}));
+  gambar: {},
   sub: Object.assign({y: TEGAK ? .855 : .88, maks: 4, kunci: ['jendela', 'menoleh', 'sosok', 'lentera']}, SUBV),
   // Audio: berkas dicari di assets/audio/ proyek (musik & ambient bawaan gaya + SFX skill disalin oleh `mf.py baru`).
   // VO asli: simpan sebagai assets/audio/vo.mp3 lalu jalankan `mf.py kata`. `teks` harus sama dengan naskah VO.

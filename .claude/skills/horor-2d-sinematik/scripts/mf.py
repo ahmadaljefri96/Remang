@@ -7,6 +7,7 @@ Butuh: Python 3.8+, Google Chrome (atau Edge/Chromium/Brave), dan ffmpeg (untuk 
   python3 mf.py rakit <proyek>                    scene.html + mesin -> index.html
   python3 mf.py potret <proyek> [--t 0.3,1.5,4] [--n 9] [--q v=noir]   foto beberapa detik + lembar.jpg + cek error
   python3 mf.py kata <proyek>                     waktu tiap kata VO -> kata.js (untuk subtitle)
+  python3 mf.py gambar <proyek> <berkas...> [--hijau] [--nama x]   gambar hasil generator -> assets/gambar/ (latar hijau -> transparan)
   python3 mf.py render <proyek> [--sampai 8] [--fps 30] [--kualitas cepat|standar|tinggi] [--kerja N] [--skala 0.5] [--tanpa-audio] [--out nama.mp4]
   python3 mf.py gabung <bab1.mp4> <bab2.mp4> ... --out video.mp4 [--judul "A|B|C"]   sambung bab + daftar chapter
   python3 mf.py cadangan <proyek> ["catatan"]     simpan versi sekarang ke .riwayat/
@@ -730,6 +731,33 @@ def cmd_pulihkan(a):
     print(f'dipulihkan ke versi {int(pilih.name.split("_")[0])}.')
 
 
+
+# ---------------------------------------------------------------- gambar (aset bitmap dari generator gambar)
+def cmd_gambar(a):
+    """Masukkan gambar ke assets/gambar/ proyek: perkecil, opsional hapus latar hijau (#00FF00) jadi transparan."""
+    p = proyek_dari(a.proyek)
+    ff = cari_ffmpeg()
+    tuju = p / 'assets' / 'gambar'
+    tuju.mkdir(parents=True, exist_ok=True)
+    if a.nama and len(a.berkas) > 1:
+        sys.exit('--nama hanya untuk satu berkas.')
+    for b in a.berkas:
+        src = pathlib.Path(b).expanduser()
+        if not src.exists():
+            sys.exit(f'tidak ada: {src}')
+        nama = re.sub(r'[^a-z0-9-]+', '-', (a.nama or src.stem).lower()).strip('-')
+        transparan = a.hijau or src.suffix.lower() == '.png'
+        out = tuju / (nama + ('.png' if transparan else '.jpg'))
+        vf = [f"scale='if(gt(ih,{a.maks}),-2,iw)':'if(gt(ih,{a.maks}),{a.maks},ih)':flags=lanczos"]
+        if a.hijau:
+            vf = [f'colorkey=0x00FF00:{a.toleransi}:0.08', 'despill=type=green'] + vf + ['format=rgba']
+        cmd = [ff, '-y', '-loglevel', 'error', '-i', str(src), '-vf', ','.join(vf), '-frames:v', '1']
+        if not transparan:
+            cmd += ['-q:v', '2']
+        subprocess.run(cmd + [str(out)], check=True)
+        print(f'  {src.name} -> {out.relative_to(p)}' + ('  (latar hijau dihapus)' if a.hijau else ''))
+    print("Pakai di scene.html: SCENE.gambar = {nama: 'assets/gambar/<berkas>'} lalu latarLayar()/lukisGambar().")
+
 # ---------------------------------------------------------------- main
 def main():
     ap = argparse.ArgumentParser(description='Motion Format · alat kerja proyek video')
@@ -752,6 +780,11 @@ def main():
     re_.set_defaults(f=cmd_render)
     g = sp.add_parser('gabung'); g.add_argument('bab', nargs='+', help='MP4 tiap bab, urut'); g.add_argument('--out', required=True)
     g.add_argument('--judul', default='', help='judul tiap bab dipisah |, untuk chapter'); g.set_defaults(f=cmd_gabung)
+    gm = sp.add_parser('gambar', help='masukkan gambar (hasil generator) ke assets/gambar/ proyek')
+    gm.add_argument('proyek'); gm.add_argument('berkas', nargs='+'); gm.add_argument('--nama', default='')
+    gm.add_argument('--hijau', action='store_true', help='hapus latar hijau polos (#00FF00) jadi transparan')
+    gm.add_argument('--toleransi', type=float, default=0.28); gm.add_argument('--maks', type=int, default=2400, help='tinggi maksimum px')
+    gm.set_defaults(f=cmd_gambar)
     c = sp.add_parser('cadangan'); c.add_argument('proyek'); c.add_argument('catatan', nargs='?', default=''); c.set_defaults(f=cmd_cadangan)
     rw = sp.add_parser('riwayat'); rw.add_argument('proyek'); rw.set_defaults(f=cmd_riwayat)
     pu = sp.add_parser('pulihkan'); pu.add_argument('proyek'); pu.add_argument('nomor', nargs='?', type=int, default=0); pu.set_defaults(f=cmd_pulihkan)
