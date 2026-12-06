@@ -1,5 +1,11 @@
 # Riwayat Versi
 
+## v3.3.0
+- **Standar Kualitas Referensi** (setara 3 video referensi kanal): blok baru **[12] KIT SINEMATIK** di `assets/gaya/horor-2d/scene.html` — awan bervolume kembang kol bertepi cahaya (`langitSinematik`, `awan`), siluet boneka bersendi dengan cahaya tepi lembut (`boneka`, `pose`, `siluet`), kit interior (`dindingPapan`, `anyaman`, `lantaiPapan`, `jendelaSinematik`, `tebal`, `apiLilin`, `berkasCahaya`), kit eksterior (`airKilau`, `sawahTerasering`, `rumputDepanSinematik`), dan `pascaSinematik` (jernih: kontras & saturasi, bloom ringan).
+- Kit sinematik kini jalur visual **bawaan**; Gambar Berlapis menjadi opsional untuk detail khusus.
+- Aturan baru: lokasi mengikuti naskah (interior tetap interior), warna mengikuti suasana.
+- Proyek contoh `uji-gaya/` (5 suasana: malam-lilin, badai-pintu, pagi-kamar, senja-danau, siang-sawah).
+
 ## v3.2.1
 - Generator gambar utama kanal = **ChatGPT** atau **Nano Banana 2 di Google Flow** (manual oleh user): Gerbang 5a menyajikan Paket Prompt bernomor siap salin dengan penyesuaian per tool; ElevenLabs/vidIQ menjadi opsi otomatis bila diminta.
 - `mf.py gambar --hijau` kini mendeteksi warna latar dari sudut gambar (hijau buatan generator jarang #00FF00 murni); despill hanya bila latar hijau.

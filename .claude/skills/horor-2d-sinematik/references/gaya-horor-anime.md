@@ -1,6 +1,26 @@
-# Resep Visual & Audio: Horor 2D Anime Sinematik (v3.0)
+# Resep Visual & Audio: Horor 2D Anime Sinematik (v3.3)
 
 Gaya visual ini terinspirasi dari animasi cerita rakyat 2,5D berlapis: latar dilukis ulang setiap frame di Canvas 2D dengan minimal 6 lapisan kedalaman, awan bergumpal lembut, perspektif udara yang kuat, siluet tokoh tanpa wajah yang bergerak aktif, dan pergeseran cuaca/waktu yang mulus dalam satu video.
+
+## 0. Standar Kualitas Referensi (WAJIB, v3.3)
+
+Acuan: 3 video referensi kanal (Malin Kundang, Timun Mas, Danau Toba). Semua video harus setara kualitas visualnya. Gunakan blok **[12] KIT SINEMATIK** di `scene.html`; contoh lengkap 5 suasana ada di proyek `uji-gaya/` (`mf.py potret uji-gaya --t 1,3,5,7,9`).
+
+| Unsur | Standar referensi | Cara di kit |
+|---|---|---|
+| Siluet tokoh | Boneka bersendi: anggota badan kapsul membulat, badan trapesium, kepala oval + rambut (sanggul/kuncir/pendek/panjang), kain mengembang. Isi gelap hangat (bukan hitam mati), **cahaya tepi tipis berpendar** hanya di sisi sumber cahaya. Tokoh utama besar di depan (setinggi 1/2–2/3 layar) saat momen emosi. | `boneka(c, x, y, s, t, {tipe, pose: pose('jalan'/'lari'/'duduk'/'berlutut'/'terkejut'/'meraih'/'memanggil'/'tunduk'), baju, rambut, rim: [warna, dx, dy, kuat]})`. dx/dy menunjuk ARAH cahaya (negatif = cahaya dari kiri). `tipe: 'sosok'` = makhluk terlalu tinggi, jari panjang. |
+| Awan | Kumulus bervolume berbentuk kembang kol, badan gelap, **tepi disinari** (atas saat siang/malam, bawah saat senja). Besar dan dramatis, memenuhi 1/3 atas layar. | `langitSinematik(c, t, {surya, awan: [{x, y, w, h, sd, bawah}], pita: [y, tinggi]})`. Awan senja `bawah: 1`. |
+| Langit & cahaya | Gradien palet kaya, matahari/bulan dengan bloom lebar, pita awan tipis di cakrawala, jalur kilau di air. | `langitSinematik`, `airKilau`, `pascaSinematik` (kontras 1.14, saturasi 1.18, bloom ringan). |
+| Interior | Ruang tetap ruang bila naskah di dalam: dinding papan bervariasi + serat, lantai papan berperspektif, jendela berisi langit sungguhan dan tirai tembus cahaya, perabot berketebalan (efek kertas berlapis) dengan tepi bercahaya, kolam cahaya lilin/lampu di dinding & lantai, sinar volumetrik + debu. | `dindingPapan`, `anyaman`, `lantaiPapan`, `jendelaSinematik`, `tebal`, `apiLilin`, `berkasCahaya`, `cahaya`. |
+| Tekstur bermotif | Sawah terasering zig-zag, papan kayu, anyaman bambu, kilau air bergaris. | `sawahTerasering`, `anyaman`, `dindingPapan`, `airKilau`. |
+| Bingkai depan | Rumput/ilalang buram gelap di bawah layar memberi kedalaman. | `rumputDepanSinematik`. |
+| Kejernihan | Gambar jernih dan kontras; **jangan** menumpuk kabut/bloom sampai pucat. | Satu `pascaSinematik` per frame, `grainOpacity` ≤ .08. |
+| Warna | Mengikuti suasana adegan (malam, siang, senja, fajar, badai), bukan satu warna dipaksakan. | `WAKTU` + palet. Interior memakai warna dinding sesuai sumber cahaya (lilin = jingga hangat, bulan = biru, pagi = lembayung terang). |
+| Kamera & ritme | Kamera mengalir; maksimal 2–3 potongan keras per Short, pergantian adegan lewat gerak kamera/transisi. Satu efek "wow" (petir, sinar, tersibak awan, kilau, cahaya menyala) tiap 6–8 detik. | `SHOT`, `tutup`, `kilat`, `berkasCahaya`. |
+| Penutup | Kalimat moral/penutup muncul di langit atau di tengah layar di akhir video. | Teks `wIn` di `build()`. |
+| Subtitle | Serif besar ±66 px (1080 lebar), kata kunci berwarna emas. | `SUBV.font`, `sub.kunci`. |
+
+Audit di Gerbang 5b dan 6: bandingkan lembar potret dengan standar di atas. Bila siluet tampak tipis/stik, awan berupa bola-bola terpisah, atau gambar pucat berkabut, perbaiki dulu sebelum lanjut.
 
 ## 1. Empat Palet Waktu Siap Pakai (`PALET`)
 
