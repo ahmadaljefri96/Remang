@@ -1,5 +1,10 @@
 # Riwayat Versi
 
+## v3.4.0
+- **Lembar Karakter Kanal**: preset `TOKOH` + `tokoh()` — ayah, ibu, nenek, kakek, petani, remaja L/P, anak L/P, sosok tinggi, kuntilanak, pocong; gambar lembar `uji-gaya/lembar-karakter.jpg`.
+- `boneka()`: tipe `remaja`, baju `sarung`/`gaun` (kelim compang-camping berkibar), `topi` peci/caping, `bawa` tongkat/cangkul/lentera (nyala di luar siluet), `bungkuk`, `melayang`, `rambutWarna` (lintasan rambut terpisah), `rig` timpa proporsi.
+- `pocong()` baru: kain kafan terikat, wajah gelap, opsi `lompat`.
+
 ## v3.3.1
 - Siluet `boneka` ditulis ulang ke gaya manekin referensi: ruas meruncing berujung lurus + sendi bulat, badan berpinggang, bahu membulat, telapak kaki & tangan, leher pendek, rahang; kuncir jatuh ke belakang; pose `berlutut` benar (lutut di tanah); cahaya tepi tipis tegas (`rimLebar`).
 - `perabot()` baru: meja, kursi, dipan, lemari, rak (botol/toples/buku), bingkai foto, jam bandul, tempayan, balok atap, tikar, kelambu, lampu minyak.

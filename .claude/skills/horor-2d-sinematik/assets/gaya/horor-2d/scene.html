@@ -17,7 +17,8 @@
   DETAIL GAMBAR (bawaan produksi): daftarkan aset di SCENE.gambar lalu panggil latarLayar()/lukisGambar() di frame(t);
     lihat references/aset-gambar.md bagian 7. Dunia prosedural di bawah = cadangan tanpa gambar & sumber efek (kabut, hujan, petir).
   [12]: awan bervolume, siluet boneka bersendi (boneka/pose), interior (dindingPapan, lantaiPapan, jendelaSinematik, apiLilin,
-    berkasCahaya, perabot), eksterior (airKilau, sawahTerasering, rumputDepanSinematik), pascaSinematik. Contoh lengkap: uji-gaya/ (5 suasana).
+    berkasCahaya, perabot), TOKOH + tokoh() = lembar karakter kanal (ayah, ibu, nenek, kakek, petani,
+    remaja, remajaP, anakL, anakP, sosok, kuntilanak, pocong), eksterior (airKilau, sawahTerasering, rumputDepanSinematik), pascaSinematik. Contoh lengkap: uji-gaya/ (5 suasana).
   Blok [3] [4] [5] [8] dipakai apa adanya. 9:16 dan 16:9 sama-sama didukung (BASE di [7]).
 ===================================================================================== -->
 <style>
@@ -995,7 +996,7 @@ function awan(c, o, t) {
 // langitSinematik(c, t, {awan:[...], pita}) : gradien palet + bintang + matahari/bulan ber-bloom + awan bervolume + pita kabut cakrawala
 function langitSinematik(c, t, o = {}) {
   const g = c.createLinearGradient(0, -600, 0, o.cakrawala ?? 1100);
-  PAL.langit.forEach(([k, w]) => g.addColorStop(Math.min(1, k * 1.3), w)); c.fillStyle = g; c.fillRect(-900, -900, 3900, 2400);
+  PAL.langit.forEach(([k, w]) => g.addColorStop(Math.min(1, k * 1.3), w)); c.fillStyle = g; c.fillRect(-900, -900, 3900, 3900);
   if (PAL.bintang > .03) for (let i = 0; i < 160; i++) { c.globalAlpha = (.3 + .7 * Math.abs(Math.sin(t * 1.3 + i))) * clamp(PAL.bintang) * (1 - hash(i * 9) * .5);
     c.fillStyle = '#E8EEFF'; c.fillRect(hash(i) * 2400 - 600, hash(i + 77) * 900 - 200, 1 + hash(i + 5) * 2.2, 1 + hash(i + 5) * 2.2); }
   c.globalAlpha = 1;
@@ -1028,6 +1029,7 @@ function siluet(c, fn, o = {}) {
 // rig: proporsi per tipe (satuan dunia sebelum skala s). Kaki di (0,0), menghadap kanan (hadap -1 = kiri).
 const RIG = {
   dewasa: {kepala: 12, leher: 3.5, badan: 62, bahu: 14, lenA: 31, lenB: 29, paha: 48, betis: 47, tebal: 8.5, pinggul: 10.5},
+  remaja: {kepala: 11.5, leher: 3, badan: 53, bahu: 12.5, lenA: 27, lenB: 25, paha: 42, betis: 41, tebal: 7.8, pinggul: 9.5},
   anak:   {kepala: 12.5, leher: 2.5, badan: 40, bahu: 11, lenA: 22, lenB: 21, paha: 30, betis: 29, tebal: 8, pinggul: 8},
   sosok:  {kepala: 13, leher: 12, badan: 92, bahu: 15, lenA: 52, lenB: 54, paha: 72, betis: 74, tebal: 8, pinggul: 9}
 };
@@ -1050,7 +1052,9 @@ function pose(nama, t, o = {}) {
 }
 // boneka(c, x, y, s, t, {tipe, pose, hadap, baju, rambut, bicara, rim, warna, a})
 function boneka(c, x, y, s, t, o = {}) {
-  const R = RIG[o.tipe || 'dewasa'], P = o.pose || pose('berdiri', t), hd = o.hadap ?? 1, bic = o.bicara || 0;
+  const R = Object.assign({}, RIG[o.tipe || 'dewasa'], o.rig), P0 = o.pose || pose('berdiri', t), hd = o.hadap ?? 1, bic = o.bicara || 0, bk = o.bungkuk || 0;
+  const P = bk ? Object.assign({}, P0, {tor: P0.tor + bk * .45, kep: P0.kep - bk * .35, a1: P0.a1 + bk * .25}) : P0;
+  if (o.melayang) y -= o.melayang * (1 + .35 * Math.sin(t * 1.3));                                                    // makhluk melayang
   const kepB = P.kep + bic * Math.sin(t * 9) * .08, gest = bic * Math.sin(t * 5.3) * .25;
   siluet(c, k => {
     k.translate(x, y); k.scale(s * hd, s); k.rotate(P.rot);
@@ -1065,6 +1069,7 @@ function boneka(c, x, y, s, t, o = {}) {
       ruas(pg, lt, T * 1.45, T * 1.0); ruas(lt, mk, T * 1.0, T * .62);
       k.beginPath(); k.moveTo(mk[0] - T * .35, mk[1] - T * .5); k.lineTo(mk[0] + T * 1.5, mk[1] + T * .05); k.lineTo(mk[0] + T * 1.5, mk[1] + T * .45); k.lineTo(mk[0] - T * .45, mk[1] + T * .45); k.closePath(); k.fill(); };
     const baju = o.baju || 'celana';
+    const hanya = o.bagian === 'rambut'; if (hanya) { k.fill = () => {}; k.stroke = () => {}; }   // lintasan kedua: rambut saja (warna terpisah)
     kaki(P.l1, P.l2); kaki(P.k1, P.k2);
     // badan: pinggul → pinggang ramping → dada → bahu (poligon tegas)
     const nx = Math.cos(P.tor), ny = Math.sin(P.tor), sp = u => [lerp(pg[0], bh[0], u), lerp(pg[1], bh[1], u)];
@@ -1072,14 +1077,18 @@ function boneka(c, x, y, s, t, o = {}) {
     prof.forEach(([u, w]) => { const q = sp(u); L.push([q[0] - nx * w, q[1] - ny * w]); Rr.push([q[0] + nx * w, q[1] + ny * w]); });
     k.beginPath(); L.forEach((q, i) => i ? k.lineTo(q[0], q[1]) : k.moveTo(q[0], q[1])); for (let i = Rr.length - 1; i >= 0; i--) k.lineTo(Rr[i][0], Rr[i][1]); k.closePath(); k.fill();
     [L[3], Rr[3]].forEach(q => { const cx = lerp(q[0], bh[0], .35), cy = lerp(q[1], bh[1], .35); k.beginPath(); k.arc(cx, cy + T * .3, T * .55, 0, TAU); k.fill(); });     // bahu membulat
-    if (baju === 'daster' || baju === 'kebaya' || baju === 'sosok') {                                                    // kain: sisi lurus, kelim miring
-      const pj = baju === 'kebaya' ? (R.paha + R.betis) * .96 : (R.paha + R.betis) * (baju === 'sosok' ? .72 : .8);
-      const kibar = Math.sin(t * 2.1) * 3 + (P.k1 - P.l1) * 22, lebar = baju === 'kebaya' ? R.pinggul * 1.75 : R.pinggul * 2.3, pw = R.pinggul * .8;
+    if (baju === 'daster' || baju === 'kebaya' || baju === 'sosok' || baju === 'sarung' || baju === 'gaun') {                                                    // kain: sisi lurus, kelim miring
+      const pj = (R.paha + R.betis) * ({kebaya: .96, sosok: .72, sarung: .86, gaun: 1.12}[baju] || .8);
+      const kibar = Math.sin(t * 2.1) * 3 + (P.k1 - P.l1) * 22, lebar = R.pinggul * ({kebaya: 1.75, sarung: 1.4, gaun: 2.7}[baju] || 2.3), pw = R.pinggul * .8;
       if (P.duduk) { const lt = ujung(pg, R.paha, P.k1), kk = ujung(lt, R.betis * .85, P.k1 + P.k2);
         k.beginPath(); k.moveTo(pg[0] - R.pinggul * 1.2, pg[1] - 14); k.lineTo(pg[0] - R.pinggul * 1.25, pg[1] + 6); k.lineTo(lt[0] + T * .9, lt[1] + T * .9);
         k.lineTo(kk[0] + T * 1.2 + kibar * .3, kk[1]); k.lineTo(kk[0] - T * 1.4, kk[1] + 2); k.lineTo(lt[0] - T * .5, lt[1] - T * .6); k.closePath(); k.fill(); }
       else { const w = sp(.38); k.beginPath(); k.moveTo(w[0] - nx * pw, w[1] - ny * pw); k.lineTo(w[0] + nx * pw, w[1] + ny * pw); k.lineTo(pg[0] + nx * R.pinggul * 1.1, pg[1] + ny * R.pinggul * 1.1);
-        k.lineTo(pg[0] + lebar + kibar, pg[1] + pj); k.lineTo(pg[0] - lebar * .9 + kibar * .4, pg[1] + pj + 5); k.lineTo(pg[0] - nx * R.pinggul * 1.1, pg[1] - ny * R.pinggul * 1.1); k.closePath(); k.fill(); } }
+        if (baju === 'gaun') { for (let i = 0; i <= 12; i++) { const u = i / 12, ky = Math.sin(t * 2.4 + u * 9) * 6;                          // kelim compang-camping berkibar
+            k.lineTo(lerp(pg[0] + lebar + kibar, pg[0] - lebar * .95 + kibar * .5, u), pg[1] + pj + ky + (i % 2 ? -14 : 6)); } }
+        else { k.lineTo(pg[0] + lebar + kibar, pg[1] + pj); k.lineTo(pg[0] - lebar * .9 + kibar * .4, pg[1] + pj + 5); }
+        k.lineTo(pg[0] - nx * R.pinggul * 1.1, pg[1] - ny * R.pinggul * 1.1); k.closePath(); k.fill();
+        if (baju === 'sarung') { const w2 = sp(.32); ruas([w2[0] - nx * pw * 1.3, w2[1] - ny * pw * 1.3], [w2[0] + nx * pw * 1.3, w2[1] + ny * pw * 1.3], T * 1.1, T * 1.1, false); } } }
     else if (baju === 'celana') ruas([pg[0], pg[1] - 4], [pg[0], pg[1] + 4], R.pinggul * 2.2, R.pinggul * 2.2, false);
     // leher & kepala
     const lp = ujung(bh, R.leher, Math.PI + P.tor * .7 + kepB * .5), lh = ujung(lp, R.kepala * .85, Math.PI + P.tor * .5 + kepB);
@@ -1087,6 +1096,7 @@ function boneka(c, x, y, s, t, o = {}) {
     const ra = P.tor * .5 + kepB;
     k.beginPath(); k.ellipse(lh[0], lh[1], R.kepala * .88, R.kepala * 1.05, ra, 0, TAU); k.fill();
     k.beginPath(); k.moveTo(lh[0] + R.kepala * .6, lh[1] + R.kepala * .5); k.lineTo(lh[0] + R.kepala * .25, lh[1] + R.kepala * 1.05); k.lineTo(lh[0] - R.kepala * .2, lh[1] + R.kepala * .7); k.fill();   // rahang
+    if (hanya) { delete k.fill; delete k.stroke; }
     const rb = o.rambut || 'pendek', bk = [lh[0] - Math.cos(ra) * R.kepala * .85, lh[1] - Math.sin(ra) * R.kepala * .35 - R.kepala * .1];
     if (rb === 'sanggul') { k.beginPath(); k.ellipse(bk[0] - R.kepala * .15, bk[1] + R.kepala * .1, R.kepala * .55, R.kepala * .48, 0, 0, TAU); k.fill(); }
     else if (rb === 'kuncir') { const sw = Math.sin(t * 3.2) * .25, K = R.kepala; k.beginPath(); k.ellipse(lh[0] - K * .1, lh[1] - K * .2, K * .95, K * .9, ra - .2, Math.PI * .8, Math.PI * 2.1); k.fill();
@@ -1098,15 +1108,67 @@ function boneka(c, x, y, s, t, o = {}) {
       for (let i = 0; i <= 10; i++) { const u = i / 10; k.lineTo(lh[0] + lerp(R.kepala * 1.25, -R.kepala * 1.25, u) + Math.sin(t * 2 + u * 8) * 2.5,
         lh[1] + jt * (.85 + .15 * Math.sin(u * 13)) - (i % 2) * 7); }
       k.closePath(); k.fill(); }
+    if (hanya) return;
+    if (o.topi === 'peci') { const K = R.kepala; k.save(); k.translate(lh[0], lh[1]); k.rotate(ra); k.beginPath();
+      k.moveTo(-K * .98, -K * .45); k.lineTo(-K * .9, -K * 1.2); k.lineTo(K * .9, -K * 1.2); k.lineTo(K * .98, -K * .45); k.closePath(); k.fill(); k.restore(); }
+    else if (o.topi === 'caping') { const K = R.kepala; k.save(); k.translate(lh[0], lh[1]); k.rotate(ra); k.beginPath();
+      k.moveTo(-K * 2.4, -K * .3); k.lineTo(0, -K * 1.6); k.lineTo(K * 2.4, -K * .3); k.closePath(); k.fill(); k.restore(); }
     // lengan: atas & bawah meruncing, telapak seperti sarung tangan
     const tangan = (a1, a2) => { const sh = [bh[0] + ny * T * .2, bh[1] + nx * T * .35], el = ujung(sh, R.lenA, a1), wr = ujung(el, R.lenB, a1 + a2);
-      ruas(sh, el, T * 1.05, T * .78); ruas(el, wr, T * .78, T * .55);
+      ruas(sh, el, T * 1.05, T * .78); ruas(el, wr, T * .78, T * .55); if (o.baju === 'gaun') ruas(el, wr, T * 1.4, T * 1.9, false);   // lengan gaun lebar
       const ha = a1 + a2, hp = ujung(wr, T * 1.1, ha); k.beginPath(); k.ellipse((wr[0] + hp[0]) / 2, (wr[1] + hp[1]) / 2, T * .7, T * .42, Math.PI / 2 - ha, 0, TAU); k.fill();
       if (o.tipe === 'sosok') { k.lineWidth = 2.2; for (let j = -1; j <= 1; j++) { const a = ha + j * .14; k.beginPath(); k.moveTo(hp[0], hp[1]);
-        k.lineTo(hp[0] + Math.sin(a) * 16, hp[1] + Math.cos(a) * 16); k.stroke(); } } };
-    tangan(P.b1 - gest * .3, P.b2); tangan(P.a1 + gest, P.a2 + gest * .5);
-  }, {rim: o.rim, warna: o.warna, a: o.a});
+        k.lineTo(hp[0] + Math.sin(a) * 16, hp[1] + Math.cos(a) * 16); k.stroke(); } } return hp; };
+    tangan(P.b1 - gest * .3, P.b2); const hp = tangan(P.a1 + gest, P.a2 + gest * .5);
+    if (o.bawa === 'tongkat') { const kx = hp[0] + 6; ruas([hp[0], hp[1] - T * .6], [kx + 4, 0], T * .45, T * .4, false); k.beginPath(); k.arc(hp[0] - 2, hp[1] - T * .8, T * .55, Math.PI, TAU); k.lineWidth = T * .4; k.stroke(); }
+    else if (o.bawa === 'cangkul') { const ty = hp[1] - R.badan * .9, by = hp[1] + R.badan * .5; ruas([hp[0] - 6, ty], [hp[0] + 6, by], T * .45, T * .45, false);
+      k.beginPath(); k.moveTo(hp[0] - 6, ty); k.lineTo(hp[0] + T * 2.6, ty + T * .6); k.lineTo(hp[0] + T * 2.4, ty + T * 2.6); k.lineTo(hp[0] - 4, ty + T * 1.4); k.closePath(); k.fill(); }
+    else if (o.bawa === 'lentera') { const ly = hp[1] + T * 2.6; k.lineWidth = 2; k.beginPath(); k.moveTo(hp[0], hp[1]); k.lineTo(hp[0], ly - T); k.stroke();
+      k.beginPath(); k.roundRect(hp[0] - T * .8, ly - T, T * 1.6, T * 2.2, 3); k.fill(); BONEKA_API = [hp[0], ly + T * .1]; }
+  }, {rim: o.rim, warna: o.warna, a: o.a, rimLebar: o.rimLebar});
+  if (o.rambutWarna && o.bagian !== 'rambut') boneka(c, x, y + (o.melayang ? o.melayang * (1 + .35 * Math.sin(t * 1.3)) : 0), s, t, Object.assign({}, o, {bagian: 'rambut', warna: o.rambutWarna, rambutWarna: null, rim: [o.rim?.[0] || PAL.rim, o.rim?.[1] ?? -1, o.rim?.[2] ?? -.4, .5]}));
+  if (o.bawa === 'lentera' && BONEKA_API) { const [lx, ly] = BONEKA_API, X0 = x + lx * s * hd, Y0 = (y) + ly * s, k = o.nyala ?? 1; BONEKA_API = null;   // nyala lentera di luar siluet
+    if (o.melayang) {} cahaya(c, X0, Y0, 420 * s / 2, '#FF9A40', .4 * k); c.fillStyle = rgba('#FFE2A8', k); c.beginPath(); c.ellipse(X0, Y0, 5 * s, 9 * s, 0, 0, TAU); c.fill(); pendar(c, X0, Y0, 60 * s, '#FFC070', .9 * k); }
 }
+let BONEKA_API = null;
+// pocong(c, x, y, s, t, {lompat, warna, rim, hadap}): kain kafan terikat (kepala, leher, kaki), wajah gelap; lompat = 0..1
+function pocong(c, x, y, s, t, o = {}) {
+  const lo = o.lompat ?? 0, ph = (t * 1.6) % 1, naik = lo * Math.sin(Math.PI * Math.min(1, ph / .55)) * (ph < .55 ? 1 : 0) * 46, mengkerut = lo * (ph > .55 && ph < .7 ? .06 : 0);
+  const Y = y - naik, H0 = 188 * (1 - mengkerut);
+  siluet(c, k => { k.translate(x, Y); k.scale(s * (o.hadap ?? 1), s);
+    const P = new Path2D(); P.moveTo(-11, 0); P.bezierCurveTo(-24, -H0 * .35, -24, -H0 * .7, -17, -H0 * .83); P.bezierCurveTo(-23, -H0 * .9, -19, -H0 * 1.02, 0, -H0 * 1.03);
+    P.bezierCurveTo(19, -H0 * 1.02, 23, -H0 * .9, 17, -H0 * .83); P.bezierCurveTo(24, -H0 * .7, 24, -H0 * .35, 11, 0); P.closePath(); k.fill(P);
+    k.beginPath(); k.moveTo(-6, -H0 * 1.02); k.quadraticCurveTo(-14, -H0 * 1.14, -4 + Math.sin(t * 2) * 3, -H0 * 1.16); k.lineTo(6, -H0 * 1.15); k.quadraticCurveTo(10, -H0 * 1.08, 6, -H0 * 1.02); k.fill();   // ikatan kepala
+    [[-H0 * .8, 20], [-6, 14]].forEach(([yy, w]) => { k.beginPath(); k.ellipse(0, yy, w, 5, 0, 0, TAU); k.fill(); k.beginPath(); k.moveTo(w - 4, yy); k.lineTo(w + 9, yy + 10 + Math.sin(t * 3 + yy) * 2); k.lineTo(w + 3, yy + 12); k.fill(); });
+  }, {rim: o.rim, warna: o.warna || mix('#E6E9F2', PAL.langit[1][1], .25), a: o.a});
+  c.save(); c.translate(x, Y); c.scale(s * (o.hadap ?? 1), s); c.fillStyle = rgba('#0A0C14', .85 * (o.a ?? 1)); c.beginPath(); c.ellipse(3, -H0 * .915, 8.5, 11, 0, 0, TAU); c.fill(); c.restore();
+}
+/* ---------- LEMBAR KARAKTER KANAL (preset tetap; dipakai lintas adegan & video) ----------
+   tokoh(c, 'ibu', x, y, t, {pose, hadap, bicara, rim, s, ...timpa}) → tampilan selalu sama. Ubah per cerita lewat timpa, bukan mengubah preset.
+   s = skala relatif preset × o.s (bawaan o.s = 1; tokoh dewasa ±2.6 = setinggi ±1/3 layar 9:16). */
+const TOKOH = {
+  ayah:      {nama: 'Ayah', tipe: 'dewasa', rig: {bahu: 16, tebal: 9.2}, baju: 'sarung', rambut: 'pendek', topi: 'peci', s: 1.04},
+  ibu:       {nama: 'Ibu', tipe: 'dewasa', rig: {bahu: 13}, baju: 'daster', rambut: 'sanggul', s: .96},
+  nenek:     {nama: 'Nenek', tipe: 'dewasa', rig: {bahu: 12.5}, baju: 'kebaya', rambut: 'sanggul', bungkuk: .4, s: .9},
+  kakek:     {nama: 'Kakek', tipe: 'dewasa', rig: {bahu: 14}, baju: 'sarung', rambut: 'pendek', topi: 'peci', bawa: 'tongkat', bungkuk: .55, s: .95},
+  remaja:    {nama: 'Remaja (L)', tipe: 'remaja', baju: 'celana', rambut: 'pendek', s: 1},
+  remajaP:   {nama: 'Remaja (P)', tipe: 'remaja', baju: 'daster', rambut: 'kuncir', s: .97},
+  anakL:     {nama: 'Anak (L)', tipe: 'anak', baju: 'celana', rambut: 'pendek', s: 1},
+  anakP:     {nama: 'Anak (P)', tipe: 'anak', baju: 'daster', rambut: 'kuncir', s: 1},
+  petani:    {nama: 'Petani', tipe: 'dewasa', baju: 'celana', rambut: 'pendek', topi: 'caping', bawa: 'cangkul', s: 1},
+  sosok:     {nama: 'Sosok Tinggi', tipe: 'sosok', baju: 'sosok', rambut: 'panjang', s: 1, hantu: 1},
+  kuntilanak:{nama: 'Kuntilanak', tipe: 'dewasa', rig: {badan: 70, lenA: 34, lenB: 34}, baju: 'gaun', rambut: 'panjang', rambutPanjang: 80, rambutWarna: '#07060C', melayang: 22, s: 1.05, hantu: 1, pucat: 1},
+  pocong:    {nama: 'Pocong', jenis: 'pocong', s: 1, hantu: 1, pucat: 1}
+};
+function tokoh(c, nama, x, y, t, o = {}) {
+  const P = TOKOH[nama]; if (!P) throw new Error('TOKOH tidak dikenal: ' + nama);
+  const A = Object.assign({}, P, o, {rig: Object.assign({}, P.rig, o.rig)}), s = (P.s || 1) * (o.s ?? 2.6);
+  if (A.pucat && !o.warna) { A.warna = mix('#E2E6F0', PAL.langit[2][1], .3); if (!o.rim) A.rim = [mix('#FFFFFF', PAL.rim, .3), A.rim?.[1] ?? -1, -.4, .6]; }
+  if (A.jenis === 'pocong') return pocong(c, x, y, s, t, A);
+  if (A.pucat && A.melayang) { const [sx, sy] = [x, y - 140 * s]; cahaya(c, sx, sy, 260 * s, mix('#C8D4FF', PAL.rim, .2), .22); }
+  return boneka(c, x, y, s, t, A);
+}
+
 
 /* ---------- RUANG DALAM (interior) ---------- */
 // dindingPapan(c, x0, y0, x1, y1, {warna, lebar, cahaya:[[x,y,r,warna,kuat]], sd}): papan kayu bervariasi + serat + kolam cahaya + bayangan sudut

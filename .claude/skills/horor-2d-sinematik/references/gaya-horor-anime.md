@@ -21,6 +21,29 @@ Acuan: 3 video referensi kanal (Malin Kundang, Timun Mas, Danau Toba). Semua vid
 | Penutup | Kalimat moral/penutup muncul di langit atau di tengah layar di akhir video. | Teks `wIn` di `build()`. |
 | Subtitle | Serif besar ±66 px (1080 lebar), kata kunci berwarna emas. | `SUBV.font`, `sub.kunci`. |
 
+### Lembar Karakter Kanal (`TOKOH` + `tokoh()`)
+
+Tokoh kanal memakai **preset tetap** agar tampil sama di semua adegan dan semua video. Jangan merakit tokoh dengan `boneka()` mentah bila presetnya ada. Gambar lembarnya: `uji-gaya/lembar-karakter.jpg` (`mf.py potret uji-gaya --t 13`).
+
+| Kunci | Tokoh | Ciri tetap |
+|---|---|---|
+| `ayah` | Ayah | dewasa bahu lebar, sarung, peci |
+| `ibu` | Ibu | dewasa, daster, sanggul |
+| `nenek` | Nenek | kebaya, sanggul, sedikit bungkuk |
+| `kakek` | Kakek | sarung, peci, tongkat, bungkuk |
+| `petani` | Petani | celana, caping, cangkul |
+| `remaja` / `remajaP` | Remaja L / P | tubuh remaja; rambut pendek / kuncir + daster |
+| `anakL` / `anakP` | Anak L / P | tubuh anak; rambut pendek / kuncir + daster |
+| `sosok` | Sosok Tinggi | ±1,3× tinggi dewasa, rambut panjang, jari runcing |
+| `kuntilanak` | Kuntilanak | gaun pucat compang-camping, rambut hitam menutup wajah, melayang |
+| `pocong` | Pocong | kain kafan pucat terikat kepala-leher-kaki, wajah gelap; `lompat: 1` untuk melompat |
+
+Pemakaian: `tokoh(X, 'ibu', x, y, t, {s: 2.6, pose: pose('memanggil', t), hadap: -1, bicara: sedangBicara(t, 'IBU'), rim: [PAL.rim, -1, -.4, 1]})`.
+- `s` = skala dunia (bawaan 2,6 ≈ ⅓ tinggi layar 9:16); tinggi relatif antar tokoh dijaga oleh preset.
+- Ubah per cerita lewat **timpa** di argumen (mis. `{baju: 'kebaya'}` untuk Ibu yang berkebaya), jangan mengubah preset. Tokoh baru yang akan sering muncul ditambahkan ke `TOKOH` lalu lembarnya dicetak ulang.
+- Opsi tambahan `boneka`: `topi` (`peci`/`caping`), `bawa` (`tongkat`/`cangkul`/`lentera` + `nyala`), `bungkuk` (0..1), `melayang` (px), `rambutWarna` (rambut beda warna dari badan), baju `sarung`/`gaun`, tipe `remaja`.
+- Mode Dialog: label pembicara di naskah (`IBU:`, `NENEK:`) dipetakan ke kunci `TOKOH` yang sama.
+
 Audit di Gerbang 5b dan 6: bandingkan lembar potret dengan standar di atas. Bila siluet tampak tipis/stik, awan berupa bola-bola terpisah, atau gambar pucat berkabut, perbaiki dulu sebelum lanjut.
 
 ## 1. Empat Palet Waktu Siap Pakai (`PALET`)
