@@ -1,5 +1,13 @@
 # Riwayat Versi
 
+## v3.5.0
+- `mf.py kedip`: cek kilatan ≤2 frame & >3 kilatan/detik (batas aman fotosensitif); dijalankan otomatis di akhir `render`.
+- `mf.py srt`: subtitle `.srt` dari `kata.js` (`--label` untuk dialog), diserahkan di Gerbang 7.
+- `cue()` / `cueShot()` di template: kunci shot, efek, label & SFX ke kata VO yang diucapkan; `potret` mencetak daftar cue,
+  menandai cue hilang sebagai error, dan memperingatkan jarak shot < 1,2 dtk.
+- Petir bawaan (`kilatK`) kini naik 2 frame lalu turun pelan ±13 frame.
+- `references/pelajaran.md`: daftar kesalahan produksi yang sudah terjadi + aturan pencegahnya; wajib dibaca di Gerbang 5 & 7 dan ditambah tiap ada temuan baru.
+
 ## v3.4.0
 - **Lembar Karakter Kanal**: preset `TOKOH` + `tokoh()` — ayah, ibu, nenek, kakek, petani, remaja L/P, anak L/P, sosok tinggi, kuntilanak, pocong; gambar lembar `uji-gaya/lembar-karakter.jpg`.
 - `boneka()`: tipe `remaja`, baju `sarung`/`gaun` (kelim compang-camping berkibar), `topi` peci/caping, `bawa` tongkat/cangkul/lentera (nyala di luar siluet), `bungkuk`, `melayang`, `rambutWarna` (lintasan rambut terpisah), `rig` timpa proporsi.

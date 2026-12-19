@@ -31,6 +31,13 @@ Jalankan dari terminal dengan Python 3, Google Chrome, dan ffmpeg terpasang:
   `python3 scripts/mf.py render <proyek> --sampai 8`
 - Render penuh ke MP4:
   `python3 scripts/mf.py render <proyek>` (video panjang: tambahkan `--fps 24`; draf cepat: `--kualitas cepat --skala 0.5`)
+- Cek kedip (keamanan fotosensitif):
+  `python3 scripts/mf.py kedip <proyek|berkas.mp4>` — cek kilatan ≤2 frame & >3 kilatan/detik (otomatis juga di akhir `render`)
+- **Subtitle unggah YouTube:**
+  `python3 scripts/mf.py srt <proyek> --label` — dari `kata.js` ke `final/<proyek>.srt` (`--label` = awali dialog dengan [PEMBICARA])
+- **Kunci waktu ke kata VO (di `scene.html`):** `cue('kata', ke, geser)` → detik kata diucapkan; `cueShot(...)` = penanda pergantian shot.
+  Contoh: `SHOT = [[0, ...], [cueShot('jendela') - .3, ...]]`, `PETIR = [cue('menoleh', 2)]`, SFX `{at: cue('derit') - .1}`.
+  `potret` mencetak daftar cue, cue HILANG = error halaman, jarak shot < 1,2 dtk diperingatkan.
 - Sambung bab menjadi video panjang + daftar chapter YouTube:
   `python3 scripts/mf.py gabung bab01/bab01.mp4 bab02/bab02.mp4 --out antologi.mp4 --judul "Judul 1|Judul 2"`
 

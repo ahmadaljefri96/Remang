@@ -304,6 +304,7 @@ def cmd_potret(a):
             f.write_bytes(hal.foto())
             files.append(f)
         errs = hal.errors()
+        cues = json.loads(hal.js('JSON.stringify(window.__cues||[])') or '[]')
     finally:
         hal.tutup()
     ff = cari_ffmpeg(wajib=False)
@@ -319,6 +320,12 @@ def cmd_potret(a):
     print('detik:', ', '.join(f'{t:g}' for t in ts))
     if lembar.exists():
         print('lembar cek ->', lembar)
+    if cues:
+        print('cue (kata VO -> detik):', ' · '.join(f"{c['k']}#{c['n']}={c['t']:.2f}" if c['t'] is not None else f"{c['k']}#{c['n']}=HILANG" for c in cues))
+        sh = sorted(c['t'] for c in cues if c.get('shot') and c['t'] is not None)
+        pendek = [round(b - a_, 2) for a_, b in zip(sh, sh[1:]) if 0 < b - a_ < 1.2]
+        if pendek:
+            print('  ! jarak shot < 1,2 dtk (terasa glitch):', pendek)
     print('error halaman:', 'tidak ada' if not errs else '\n  ' + '\n  '.join(errs))
     if errs:
         sys.exit(1)
@@ -675,6 +682,12 @@ def cmd_render(a):
         shutil.rmtree(p / '.bagian', ignore_errors=True)
     mb = out.stat().st_size / 1e6
     print(f'selesai -> {out} · {dur:.1f} dtk · {mb:.1f} MB')
+    kil, rapat = periksa_kedip(ff, out, a.fps)
+    if kil or rapat:
+        print('   ! KEDIP: kilatan ≤2 frame di', ', '.join(f'{t:g}s' for t in kil[:12]) or '-', '· >3 kilatan/detik di detik', ', '.join(map(str, rapat)) or '-')
+        print('     perbaiki sebelum unggah (lihat references/pelajaran.md bagian Render).')
+    else:
+        print('   cek kedip: aman')
 
 
 # ---------------------------------------------------------------- gabung bab -> video panjang
@@ -816,6 +829,97 @@ def cmd_gambar(a):
     print("Pakai di scene.html: SCENE.gambar = {nama: 'assets/gambar/<berkas>'} lalu latarLayar()/lukisGambar().")
 
 # ---------------------------------------------------------------- main
+# ---------------------------------------------------------------- cek kedip (kilatan 1 frame & kedip terlalu cepat)
+def kecerahan_frame(ff, video):
+    """Rata-rata kecerahan (0..1) tiap frame, dari video yang diperkecil ke 32x18 abu-abu."""
+    pr = subprocess.run([ff, '-v', 'error', '-i', str(video), '-vf', 'scale=32:18,format=gray', '-f', 'rawvideo', '-'],
+                        capture_output=True, check=True)
+    n = 32 * 18
+    d = pr.stdout
+    return [sum(d[i:i + n]) / (n * 255.0) for i in range(0, len(d) - n + 1, n)]
+
+
+def periksa_kedip(ff, video, fps=30, ambang=0.2):
+    """Kembalikan (kilatan, rapat). kilatan = frame yang melonjak terang lalu langsung turun dalam ≤2 frame
+    (kilat 1 frame: tidak nyaman di mata). rapat = detik yang memuat >3 kilatan besar
+    (batas aman kedip WCAG/Harding: maksimal 3 kilatan per detik)."""
+    L = kecerahan_frame(ff, video)
+    kil = []
+    for i in range(1, len(L) - 1):
+        for w in (1, 2):                       # lonjakan selebar 1 atau 2 frame
+            if i + w >= len(L):
+                continue
+            puncak = min(L[i:i + w])
+            if puncak - L[i - 1] > ambang and puncak - L[i + w] > ambang:
+                kil.append(i)
+                break
+    naik = [i for i in range(1, len(L)) if L[i] - L[i - 1] > ambang]
+    rapat = sorted({i // fps for i in naik if sum(1 for j in naik if i <= j < i + fps) > 3})
+    return [round(i / fps, 2) for i in kil], rapat
+
+
+def cmd_kedip(a):
+    ff = cari_ffmpeg()
+    target = pathlib.Path(a.target)
+    if target.is_dir():
+        c = sorted(list(target.glob('*.mp4')) + list((target / 'final').glob('*.mp4')), key=lambda f: f.stat().st_mtime)
+        if not c:
+            sys.exit('tidak ada MP4 di ' + str(target))
+        target = c[-1]
+    kil, rapat = periksa_kedip(ff, target, a.fps, a.ambang)
+    print(f'cek kedip: {target.name}')
+    print('  kilatan ≤2 frame :', 'tidak ada' if not kil else ', '.join(f'{t:g}s' for t in kil))
+    print('  >3 kilatan/detik :', 'tidak ada' if not rapat else ', '.join(f'detik {t}' for t in rapat))
+    if kil or rapat:
+        print('  perbaiki: petir naik cepat (2-3 frame) lalu turun pelan (8-15 frame); beri jarak ≥0,4 dtk antar kilat.')
+        sys.exit(1)
+
+
+# ---------------------------------------------------------------- SRT dari kata.js (untuk unggah subtitle YouTube)
+def baca_kata(p):
+    f = p / 'kata.js'
+    if not f.exists():
+        sys.exit('kata.js belum ada. Jalankan `mf.py kata <proyek>` dulu.')
+    t = f.read_text(encoding='utf-8')
+    return json.loads(t[t.index('['):t.rindex(']') + 1])
+
+
+def _waktu_srt(x):
+    ms = int(round(x * 1000))
+    return f'{ms // 3600000:02d}:{ms // 60000 % 60:02d}:{ms // 1000 % 60:02d},{ms % 1000:03d}'
+
+
+def cmd_srt(a):
+    p = proyek_dari(a.proyek)
+    kata = sorted(baca_kata(p), key=lambda k: k['t0'])
+    baris, cur = [], []
+    for k in kata:
+        if cur:
+            prev = cur[-1]
+            putus = (len(cur) >= a.maks or (k.get('p') or '') != (prev.get('p') or '') or re.search(r'[.!?…]["”]?$', prev['w'])
+                     or (re.search(r'[,;:]$', prev['w']) and len(cur) >= 3) or k['t0'] - prev['t1'] > .45 or k['t1'] - cur[0]['t0'] > a.dtk)
+            if putus:
+                baris.append(cur)
+                cur = []
+        cur.append(k)
+    if cur:
+        baris.append(cur)
+    out_dir = p / 'final'
+    out_dir.mkdir(exist_ok=True)
+    out = out_dir / f'{p.name}.srt'
+    teks = []
+    for n, b in enumerate(baris, 1):
+        t0, t1 = b[0]['t0'], b[-1]['t1'] + .15
+        if n < len(baris):
+            t1 = min(t1, baris[n][0]['t0'] - .02)
+        isi = ' '.join(k['w'] for k in b).replace('“', '"').replace('”', '"')
+        if a.label and b[0].get('p'):
+            isi = f"[{b[0]['p']}] " + isi
+        teks.append(f'{n}\n{_waktu_srt(t0)} --> {_waktu_srt(max(t1, t0 + .4))}\n{isi}\n')
+    out.write_text('\n'.join(teks), encoding='utf-8')
+    print(f'srt -> {out} · {len(baris)} baris · {kata[-1]["t1"]:.1f} dtk')
+
+
 def main():
     ap = argparse.ArgumentParser(description='Motion Format · alat kerja proyek video')
     sp = ap.add_subparsers(dest='cmd', required=True)
@@ -843,6 +947,12 @@ def main():
     gm.add_argument('--toleransi', type=float, default=0.28); gm.add_argument('--maks', type=int, default=2400, help='tinggi maksimum px')
     gm.set_defaults(f=cmd_gambar)
     c = sp.add_parser('cadangan'); c.add_argument('proyek'); c.add_argument('catatan', nargs='?', default=''); c.set_defaults(f=cmd_cadangan)
+    kd = sp.add_parser('kedip', help='cek kilatan 1-2 frame & >3 kilatan/detik pada MP4 (atau MP4 terbaru proyek)')
+    kd.add_argument('target'); kd.add_argument('--fps', type=int, default=30); kd.add_argument('--ambang', type=float, default=0.2); kd.set_defaults(f=cmd_kedip)
+    sr = sp.add_parser('srt', help='buat subtitle .srt dari kata.js -> final/<proyek>.srt')
+    sr.add_argument('proyek'); sr.add_argument('--maks', type=int, default=8, help='kata maksimum per baris')
+    sr.add_argument('--dtk', type=float, default=3.5, help='durasi maksimum per baris'); sr.add_argument('--label', action='store_true', help='awali dialog dengan [PEMBICARA]')
+    sr.set_defaults(f=cmd_srt)
     rw = sp.add_parser('riwayat'); rw.add_argument('proyek'); rw.set_defaults(f=cmd_riwayat)
     pu = sp.add_parser('pulihkan'); pu.add_argument('proyek'); pu.add_argument('nomor', nargs='?', type=int, default=0); pu.set_defaults(f=cmd_pulihkan)
     a = ap.parse_args()

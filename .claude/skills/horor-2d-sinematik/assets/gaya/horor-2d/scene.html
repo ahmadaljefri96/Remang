@@ -76,6 +76,23 @@
 <div class="kicker" id="tKick">KISAH HOROR NUSANTARA</div>
 <div class="judul" id="tJudul"><span class="j1">Rumah di</span><span class="j2">Ujung Desa</span></div>
 <!--@SCRIPT-->
+// cue(kata, ke = 1, geser = 0, {shot, cadangan}) → detik saat VO mengucapkan `kata` (boleh frasa: 'panggilan ketiga'),
+// kemunculan ke-`ke`. Kunci shot, efek, label & SFX ke KATA yang diucapkan, bukan ke detik tebakan: bila VO dibuat ulang,
+// `mf.py kata` memperbarui kata.js dan semua cue ikut bergeser sendiri. cueShot() = cue penanda pergantian shot
+// (potret mencetak daftar cue & memperingatkan jarak shot < 1,2 dtk). Kata tak ditemukan = error halaman (potret gagal).
+// Bisa dipanggil di mana saja (PETIR, SHOT, LBL, SCENE.audio.sfx, frame) karena membaca kata.js yang dimuat lebih dulu.
+function _cueN(w) { return String(w).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, ''); }
+function cue(kata, ke = 1, geser = 0, o = {}) {
+  const K = window.KATA || window.__kataDemo, M = window.__cueMemo || (window.__cueMemo = {}), kunci = kata + '#' + ke;
+  if (!K) { if (!M.__tanpa) { M.__tanpa = 1; (window.__errs || []).push('cue() dipanggil sebelum kata.js ada: jalankan `mf.py kata <proyek>`'); } return o.cadangan ?? 0; }
+  if (!(kunci in M)) { const q = kata.split(/\s+/).map(_cueN).filter(Boolean); let n = 0, t = null;
+    for (let i = 0; i + q.length <= K.length && t === null; i++) if (q.every((w, j) => _cueN(K[i + j].w) === w) && ++n === ke) t = K[i].t0;
+    M[kunci] = t; (window.__cues = window.__cues || []).push({k: kata, n: ke, t, shot: !!o.shot});
+    if (t === null) window.__errs.push(`cue tidak ditemukan di VO: "${kata}" kemunculan ke-${ke}`); }
+  const t = M[kunci]; return t === null ? (o.cadangan ?? 0) : t + geser;
+}
+function cueShot(kata, ke = 1, geser = 0) { return cue(kata, ke, geser, {shot: true}); }
+
 /* ==== [1] PILIH GAYA & PETA WAKTU ==== */
 const VARIAN = q.get('v') || 'anime';                     // bawaan: anime sinematik
 const SUASANA = q.get('s') || '';                         // kosong = ikuti WAKTU · isi = satu palet tetap (pratinjau/potret)
@@ -651,7 +668,7 @@ function hujanBadai(c, t, kuat = 1) {
 // Petir: kilatK(t) = kekuatan kilat 0..1 (0,22 dtk) pada jadwal; dipakai juga untuk menerangi sosok.
 const PETIR = [34.95, 37.4, 39.8];
 function kilatK(t, jadwal = PETIR) { let k = 0;
-  for (const tj of jadwal) { const dt = t - tj; if (dt >= 0 && dt < .22) k = Math.max(k, Math.sin(dt / .22 * Math.PI)); }
+  for (const tj of jadwal) { const dt = t - tj; if (dt >= 0 && dt < .5) k = Math.max(k, dt < .07 ? Math.sin(dt / .07 * Math.PI / 2) : Math.pow(1 - (dt - .07) / .43, 2)); }   // naik 2 frame, turun pelan ±13 frame (aman kedip)
   return k; }
 function kilat(c, t, jadwal = PETIR) {
   const k = kilatK(t, jadwal); if (k <= .01) return;
@@ -1368,6 +1385,7 @@ const NASKAH = [
   [46.5, 49.6, 'Konon, yang menoleh tidak pernah sampai rumah.']
 ];
 const KATA_DEMO = NASKAH.flatMap(([a, b, s]) => kataDari(s, a, b));
+window.__kataDemo = KATA_DEMO;   // cadangan cue() bila kata.js belum ada
 grainOn(.12, 'overlay', X);        // butiran digambar ke kanvas X (lebih cepat); kekuatannya diatur per frame oleh grainOpacity()
 
 /* ==== [11] SCENE ==== */
