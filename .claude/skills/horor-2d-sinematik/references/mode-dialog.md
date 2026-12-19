@@ -7,7 +7,7 @@ Mode Dialog **tidak dinyalakan otomatis**. Dialog dengan suara tokoh hanya dibua
 - **Velora tetap narator utama** dan pemegang porsi terbesar VO (±60-80%). Dialog adalah bumbu, bukan pengganti narasi.
 - Dialog = **baris pendek dan tajam** (maks ±12 kata per baris, idealnya 3-8 kata). Horor menang di kalimat pendek: "Jangan menoleh, Nduk." lebih seram dari penjelasan panjang.
 - **Shorts 45-60 detik:** maks 2-3 tokoh bersuara dan 3-6 baris dialog. **Video panjang per bab:** maks 4 tokoh bersuara per bab.
-- Tokoh tetap **siluet tanpa wajah** — tidak ada sinkronisasi bibir. Penanda siapa yang bicara: gerak siluet (`bicara`), warna subtitle per pembicara, dan posisi/arah hadap tokoh.
+- Tokoh manusia memakai **Mode Berwajah** (`references/mode-berwajah.md`): `berwajah(..., {siapa: 'IBU'})` menggerakkan mulut per suku kata dari `kata.js`, plus anggukan dan alis di kata tekanan; pendengar diberi `lihat` ke pembicara dan ekspresi reaksi. Tokoh siluet (hantu, atau bila user meminta siluet penuh) memakai gerak siluet (`bicara`). Penanda siapa yang bicara tetap: mulut/gerak, warna subtitle per pembicara, posisi & arah hadap.
 - Sosok gaib boleh "bersuara" (bisikan, panggilan) tetapi tetap aman monetisasi: tanpa jeritan kekerasan, tanpa kata kasar/gore.
 
 ## 2. Format Naskah di Gerbang 3

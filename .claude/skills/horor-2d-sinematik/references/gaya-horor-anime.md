@@ -23,6 +23,8 @@ Acuan: 3 video referensi kanal (Malin Kundang, Timun Mas, Danau Toba). Semua vid
 
 ### Lembar Karakter Kanal (`TOKOH` + `tokoh()`)
 
+> Sejak v3.6.0 tokoh **manusia** memakai Mode Berwajah (`berwajah()` + `RUPA`, `references/mode-berwajah.md`); preset siluet di bawah dipakai untuk **hantu/makhluk** dan bila user meminta gaya siluet penuh.
+
 Tokoh kanal memakai **preset tetap** agar tampil sama di semua adegan dan semua video. Jangan merakit tokoh dengan `boneka()` mentah bila presetnya ada. Gambar lembarnya: `uji-gaya/lembar-karakter.jpg` (`mf.py potret uji-gaya --t 13`).
 
 | Kunci | Tokoh | Ciri tetap |

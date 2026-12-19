@@ -54,3 +54,14 @@ terjadi di produksi kanal ini atau di mesin sejenis. **Tambahkan butir baru seti
 - Sertakan subtitle `.srt` di paket unggah (`mf.py srt <proyek> --label`): YouTube memakai teks yang benar,
   bukan teks otomatis yang salah mengeja nama lokal.
 - `sleep` dilarang di lingkungan cloud; tunggu render dengan notifikasi latar belakang.
+
+## Tokoh berwajah (v3.6.0)
+- Manusia jauh berupa manekin lalu close-up berwajah = penonton mengira dua orang berbeda. Manusia selalu `berwajah()`;
+  siluet jauh dibuat otomatis dari model yang sama. Hantu tetap `tokoh()`/`pocong()`.
+- Kepala besar terlihat kekanak-kanakan untuk horor: proporsi dewasa ±1:7, remaja ±1:6, anak ±1:5.
+- Tokoh tanpa `lampu`/`ambien` tampak "ditempel" di atas latar. Selalu samakan dengan lampu adegan.
+- Geser `x` manual saat `pose: 'jalan'` membuat kaki meluncur: pakai `maju: {mulai, henti}`.
+- Kabut jarak terlalu tebal membuat manusia jauh pucat seperti hantu: manusia jauh harus gelap (bawaan ≤ .26).
+- Figuran dengan benih berbeda tiap shot = kerumunan berganti wajah. Pakai `benih` yang sama per lokasi.
+- `rgba()` hanya menerima hex 6 digit (`#000000`), bukan `#000`.
+

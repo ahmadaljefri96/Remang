@@ -1,5 +1,17 @@
 # Riwayat Versi
 
+## v3.6.0
+- **Mode Berwajah** (blok [13] `scene.html`): `berwajah()` tokoh manusia berwajah kartun **proporsional** (dewasa ±1:7, remaja ±1:6, anak ±1:5)
+  yang disinari peta cahaya adegan (ambien + lampu, sisi jauh gelap, rim satu sisi) sehingga menyatu dengan Kit Sinematik.
+- Lembar karakter `RUPA`: ibu, ayah, nenek, kakek, dimas, remaja, warga; 6 ekspresi; 11 pose lengan + IK tangan; tampak samping/depan/belakang.
+- Gerak natural: napas, geser berat badan, kedip & lirikan, jalan/lari berpose kunci dengan kaki terkunci (`maju`), transisi berjadwal dengan antisipasi
+  (`pose: [[t,'berdiri'],[t2,'duduk']]`), kain & kerudung berayun.
+- Dialog: `siapa: 'LABEL'` → mulut ikut `kata.js`, angguk & alis di kata tekanan.
+- Jarak otomatis: tokoh kecil di layar menjadi siluet dari model yang sama + kabut jarak; bayangan panjang menjauhi lampu.
+- `keramaian()` / `figuran()`: warga acak namun tetap per benih, otomatis siluet di belakang; `obor()`.
+- Aturan kanal: manusia berwajah, hantu tetap siluet. Panduan `references/mode-berwajah.md`; contoh proyek `uji-berwajah/`
+  + `uji-berwajah/lembar-karakter-berwajah.jpg`. SKILL.md, mode-dialog.md, gaya-horor-anime.md, pelajaran.md diperbarui.
+
 ## v3.5.0
 - `mf.py kedip`: cek kilatan ≤2 frame & >3 kilatan/detik (batas aman fotosensitif); dijalankan otomatis di akhir `render`.
 - `mf.py srt`: subtitle `.srt` dari `kata.js` (`--label` untuk dialog), diserahkan di Gerbang 7.
